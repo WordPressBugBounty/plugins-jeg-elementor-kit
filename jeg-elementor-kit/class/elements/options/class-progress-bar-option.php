@@ -529,7 +529,7 @@ class Progress_Bar_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-progress-bar .progress-group.inner-content .progress-skill-bar .skill-bar .skill-track .skill-track-icon i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-progress-bar .progress-group.inner-content .progress-skill-bar .skill-bar .skill-track .skill-track-icon svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-progress-bar .progress-group.inner-content .progress-skill-bar .skill-bar .skill-track .skill-track-icon svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -548,7 +548,7 @@ class Progress_Bar_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-progress-bar .progress-group.inner-content .progress-skill-bar .skill-bar .skill-track .skill-track-icon i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-progress-bar .progress-group.inner-content .progress-skill-bar .skill-bar .skill-track .skill-track-icon svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-progress-bar .progress-group.inner-content .progress-skill-bar .skill-bar .skill-track .skill-track-icon svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);

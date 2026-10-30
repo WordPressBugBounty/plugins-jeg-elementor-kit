@@ -25,6 +25,13 @@ class View_WooCommerce_Abstract extends View_Abstract {
 	protected $wc_query;
 
 	/**
+	 * Widget image control prefix for WooCommerce image attribute hooks.
+	 *
+	 * @var string
+	 */
+	protected $product_image_attribute_prefix = 'sg_image';
+
+	/**
 	 * Construct
 	 *
 	 * @param string $id
@@ -33,6 +40,21 @@ class View_WooCommerce_Abstract extends View_Abstract {
 	public function __construct( $id, $classes ) {
 		$this->wc_query = new WC_Query();
 		parent::__construct( $id, $classes );
+	}
+
+	/**
+	 * Apply widget image controls to WooCommerce attachment images.
+	 *
+	 * @param array    $attr       Attachment attributes.
+	 * @param \WP_Post $attachment Attachment object.
+	 *
+	 * @return array
+	 */
+	public function filter_product_image_attributes( $attr, $attachment ) {
+		$image_attr = $this->get_widget_loop_image_attributes( $this->attribute, $this->product_image_attribute_prefix );
+		$image_attr = apply_filters( 'jkit_render_image_element', $image_attr, $this->attribute );
+
+		return array_merge( $attr, $image_attr );
 	}
 
 	/**

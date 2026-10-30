@@ -96,7 +96,7 @@ class Testimonials_View extends View_Abstract {
 				$img_source = 'source-' . $testimonial['sg_testimonials_list_client_avatar']['source'];
 			}
 
-			$profile_image = $this->render_image_element( $testimonial['sg_testimonials_list_client_avatar'], $image_size, null, $img_source, esc_attr( $testimonial['sg_testimonials_list_client_name'] ) );
+			$profile_image = $this->render_widget_image_element( $testimonial['sg_testimonials_list_client_avatar'], $image_size, 'sg_testimonials_list_client_avatar', $testimonial, null, $img_source, esc_attr( $testimonial['sg_testimonials_list_client_name'] ) );
 
 			$comment_bio =
 			'<div class="comment-bio">
@@ -160,7 +160,7 @@ class Testimonials_View extends View_Abstract {
 				$img_source = 'source-' . $testimonial['sg_testimonials_list_client_avatar']['source'];
 			}
 
-			$profile_image = $this->render_image_element( $testimonial['sg_testimonials_list_client_avatar'], $image_size, null, $img_source, esc_attr( $testimonial['sg_testimonials_list_client_name'] ) );
+			$profile_image = $this->render_widget_image_element( $testimonial['sg_testimonials_list_client_avatar'], $image_size, 'sg_testimonials_list_client_avatar', $testimonial, null, $img_source, esc_attr( $testimonial['sg_testimonials_list_client_name'] ) );
 
 			$bio_details =
 			'<div class="bio-details">
@@ -232,7 +232,7 @@ class Testimonials_View extends View_Abstract {
 				$img_source = 'source-' . $testimonial['sg_testimonials_list_client_avatar']['source'];
 			}
 
-			$profile_image = $this->render_image_element( $testimonial['sg_testimonials_list_client_avatar'], $image_size, null, $img_source, esc_attr( $testimonial['sg_testimonials_list_client_name'] ) );
+			$profile_image = $this->render_widget_image_element( $testimonial['sg_testimonials_list_client_avatar'], $image_size, 'sg_testimonials_list_client_avatar', $testimonial, null, $img_source, esc_attr( $testimonial['sg_testimonials_list_client_name'] ) );
 
 			$comment_bio =
 			'<div class="comment-bio">
@@ -293,7 +293,7 @@ class Testimonials_View extends View_Abstract {
 				$img_source = 'source-' . $testimonial['sg_testimonials_list_client_avatar']['source'];
 			}
 
-			$profile_image = $this->render_image_element( $testimonial['sg_testimonials_list_client_avatar'], $image_size, null, $img_source, esc_attr( $testimonial['sg_testimonials_list_client_name'] ) );
+			$profile_image = $this->render_widget_image_element( $testimonial['sg_testimonials_list_client_avatar'], $image_size, 'sg_testimonials_list_client_avatar', $testimonial, null, $img_source, esc_attr( $testimonial['sg_testimonials_list_client_name'] ) );
 
 			$comment_bio =
 			'<div class="comment-bio">

@@ -380,8 +380,8 @@ class Style_Generator {
 		do_action( 'jeg_before_inline_dynamic_css' );
 
 		if ( is_customize_preview() ) {
-			wp_enqueue_style( 'jeg-dynamic-style', JEG_URL . '/assets/css/jeg-dynamic-styles.css', null, JEG_VERSION );
-			wp_add_inline_style( 'jeg-dynamic-style', apply_filters( 'jeg_generate_inline_style', '' ) );
+			$styles = apply_filters( 'jeg_generate_inline_style', '' );
+			Style_Loader::enqueue_style( 'jeg-dynamic-style', JEG_DIR . '/assets/css/jeg-dynamic-styles.css', JEG_URL . '/assets/css/jeg-dynamic-styles.css', null, JEG_VERSION, 'all', 'asset', JEG_URL . '/assets/css/', $styles );
 
 			$fields = Customizer::get_instance()->get_all_fields();
 

@@ -237,6 +237,8 @@ class Team_Option extends Option_Abstract {
 			'segment' => 'segment_member',
 		);
 
+		$this->add_image_attribute_options( 'sg_member_image', 'segment_member' );
+
 		$this->options['sg_member_html_tag'] = array(
 			'type'    => 'select',
 			'title'   => esc_html__( 'Member Name HTML Tag', 'jeg-elementor-kit' ),
@@ -391,7 +393,7 @@ class Team_Option extends Option_Abstract {
 					'selectors' => array(
 						'custom' => array(
 							'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon{{CURRENT_ITEM}} a'     => 'color: {{VALUE}};',
-							'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon{{CURRENT_ITEM}} a svg' => 'fill: {{VALUE}};',
+							'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon{{CURRENT_ITEM}} a svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 						),
 					),
 				),
@@ -444,7 +446,7 @@ class Team_Option extends Option_Abstract {
 					'selectors' => array(
 						'custom' => array(
 							'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon{{CURRENT_ITEM}}:hover a'     => 'color: {{VALUE}};',
-							'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon{{CURRENT_ITEM}}:hover a svg' => 'fill: {{VALUE}};',
+							'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon{{CURRENT_ITEM}}:hover a svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 						),
 					),
 				),
@@ -1404,7 +1406,7 @@ class Team_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon a'     => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon a svg' => 'width: {{SIZE}}{{UNIT}}; max-height: {{SIZE}}{{UNIT}}; ',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .social-list .social-icon a svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -1720,7 +1722,7 @@ class Team_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close'     => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -1822,7 +1824,7 @@ class Team_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1880,7 +1882,7 @@ class Team_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close:hover'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close:hover svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-team .jkit-modal-dialog .team-modal-close:hover svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

@@ -116,6 +116,10 @@ class Product_Grid_View extends View_WooCommerce_Abstract {
 			'sg_content_image_heading',
 			'sg_content_image_size',
 			'sg_content_image_size_imagesize_size',
+			'sg_content_image_loading',
+			'sg_content_image_fetchpriority',
+			'sg_content_image_alt_source',
+			'sg_content_image_alt',
 			'sg_content_sale',
 			'sg_content_percentage',
 		);
@@ -136,6 +140,9 @@ class Product_Grid_View extends View_WooCommerce_Abstract {
 		$show_sorting = isset( $this->attribute['sg_content_sorting'] ) && 'yes' === $this->attribute['sg_content_sorting'];
 
 		if ( $show_sorting ) {
+			$sorting_icon = function_exists( 'jkit_render_icon_markup' ) ? jkit_render_icon_markup( 'jki-chevron-down-light' ) : '';
+			$sorting_icon = '' !== $sorting_icon ? $sorting_icon : '<i class="jki jki-chevron-down-light" aria-hidden="true"></i>';
+
 			$template .=
 			'<div class="product-order">
 				<select class="orderby">
@@ -146,6 +153,7 @@ class Product_Grid_View extends View_WooCommerce_Abstract {
 					<option value="price_high">' . esc_html__( 'Sort by price: low to high', 'jeg-elementor-kit' ) . '</option>
 					<option value="price_low">' . esc_html__( 'Sort by price: high to low', 'jeg-elementor-kit' ) . '</option>
 				</select>
+				<span class="product-order-icon">' . $sorting_icon . '</span>
 			</div>';
 		}
 
@@ -165,6 +173,7 @@ class Product_Grid_View extends View_WooCommerce_Abstract {
 	 */
 	public function build_column( $results ) {
 		$template_product = '';
+		$this->reset_widget_loop_image_priority();
 
 		foreach ( $results as $post ) {
 			$this->post    = get_post( $post );
@@ -217,7 +226,13 @@ class Product_Grid_View extends View_WooCommerce_Abstract {
 	 */
 	public function render_image() {
 		$sale    = $this->render_onsale();
-		$image   = $this->product->get_image( $this->attribute['sg_content_image_size_imagesize_size'], array( 'class' => 'wp-post-image product-image' ) );
+		$attr    = array_merge(
+			array(
+				'class' => 'wp-post-image product-image',
+			),
+			$this->get_widget_loop_image_attributes( $this->attribute, 'sg_content_image' )
+		);
+		$image   = $this->product->get_image( $this->attribute['sg_content_image_size_imagesize_size'], $attr );
 		$content = '<div class="product-link">' . $sale . $image . '</div>';
 
 		return $content;
@@ -336,11 +351,15 @@ class Product_Grid_View extends View_WooCommerce_Abstract {
 			'rel'              => 'nofollow',
 		);
 
+		$cart_icon = function_exists( 'jkit_render_icon_markup' ) ? jkit_render_icon_markup( 'fas fa-shopping-cart' ) : '';
+		$cart_icon = '' !== $cart_icon ? $cart_icon : '<i class="fas fa-shopping-cart" aria-hidden="true"></i>';
+
 		$html = sprintf(
-			'<a href="%s" data-quantity="1" class="%s" %s><i class="fas fa-shopping-cart"></i> %s</a>',
+			'<a href="%s" data-quantity="1" class="%s" %s>%s %s</a>',
 			esc_url( $this->product->add_to_cart_url() ),
 			$class,
 			wc_implode_html_attributes( $attributes ),
+			$cart_icon,
 			esc_html( $this->product->add_to_cart_text() )
 		);
 

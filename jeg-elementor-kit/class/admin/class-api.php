@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-shop-import.php';
+require_once __DIR__ . '/class-product-terms-import.php';
+
 /**
  * Class API.
  *
@@ -50,6 +53,9 @@ class Api {
 	 * @var array
 	 */
 	private $debug_demo_data = array( 'demos' => array() );
+
+	/** @var string Last catalog failure, without internal credentials. */
+	private $demo_catalog_error = '';
 
 	/**
 	 * Return class instance
@@ -432,6 +438,15 @@ class Api {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'demo_import_state' ),
+				'permission_callback' => 'jkit_permission_check_admin',
+			)
+		);
+		register_rest_route(
+			self::ENDPOINT,
+			'demo/disable-optimized-markup',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'disable_optimized_markup' ),
 				'permission_callback' => 'jkit_permission_check_admin',
 			)
 		);
@@ -1483,6 +1498,37 @@ class Api {
 	}
 
 	/**
+	 * Disable Elementor Optimized Markup after a demo content import.
+	 *
+	 * @return \WP_REST_Response
+	 */
+	public function disable_optimized_markup() {
+		if ( ! class_exists( '\\Elementor\\Plugin' ) || ! isset( \Elementor\Plugin::$instance->experiments ) ) {
+			return $this->response_error( esc_html__( 'Elementor experiments are not available.', 'jeg-elementor-kit' ) );
+		}
+
+		$experiments = \Elementor\Plugin::$instance->experiments;
+		if ( ! method_exists( $experiments, 'get_features' ) || ! method_exists( $experiments, 'get_feature_option_key' ) ) {
+			return $this->response_error( esc_html__( 'Elementor Optimized Markup is not available.', 'jeg-elementor-kit' ) );
+		}
+
+		$feature     = $experiments->get_features( 'e_optimized_markup' );
+
+		if ( ! $feature ) {
+			return $this->response_error( esc_html__( 'Elementor Optimized Markup is not available.', 'jeg-elementor-kit' ) );
+		}
+
+		$option_key = $experiments->get_feature_option_key( 'e_optimized_markup' );
+		update_option( $option_key, 'inactive' );
+
+		return $this->response_success(
+			array(
+				'message' => esc_html__( 'Elementor Optimized Markup has been disabled for demo compatibility.', 'jeg-elementor-kit' ),
+			)
+		);
+	}
+
+	/**
 	 * Get the internal demo token configured on a team testing site.
 	 *
 	 * @return string
@@ -1519,17 +1565,21 @@ class Api {
 	 */
 	public function fetch_demo_data() {
 		if ( '' !== $this->get_demo_debug_token() ) {
-			$this->update_demo_data();
+			if ( ! $this->update_demo_data() ) {
+				return $this->response_error( $this->demo_catalog_error, 502 );
+			}
 			return $this->demo_data();
 		}
 
 		$demo_time = Meta::instance()->get_option( 'fetch_demo_time' );
+		$demo_server = Meta::instance()->get_option( 'fetch_demo_server' );
 		$now       = time();
 
-		if ( null === $demo_time || $demo_time < $now || apply_filters( 'fetch_demo_data', false ) ) {
+		if ( JEG_ELEMENT_SERVER_URL !== $demo_server || null === $demo_time || $demo_time < $now || apply_filters( 'fetch_demo_data', false ) ) {
 			if ( $this->update_demo_data() ) {
 				$next_fetch = $now + ( 24 * 60 * 60 );
 				Meta::instance()->set_option( 'fetch_demo_time', $next_fetch );
+				Meta::instance()->set_option( 'fetch_demo_server', JEG_ELEMENT_SERVER_URL );
 			}
 		}
 
@@ -1541,6 +1591,7 @@ class Api {
 	 */
 	public function update_demo_data() {
 		$this->debug_demo_data = array( 'demos' => array() );
+		$this->demo_catalog_error = '';
 		$api_url  = JEG_ELEMENT_SERVER_URL . 'wp-json/jkit-export/v1/demo/list';
 		$args     = array(
 			'timeout'   => 30,
@@ -1551,13 +1602,25 @@ class Api {
 		);
 		$args     = $this->add_demo_debug_headers( $args );
 		$response = wp_remote_post( $api_url, $args );
-		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
+		if ( is_wp_error( $response ) ) {
+			$message = $response->get_error_message();
+			$token   = $this->get_demo_debug_token();
+			if ( '' !== $token ) {
+				$message = str_replace( $token, '[redacted]', $message );
+			}
+			$this->demo_catalog_error = sprintf( esc_html__( 'Unable to load demo catalog: %s', 'jeg-elementor-kit' ), $message );
+			return false;
+		}
+		$status = wp_remote_retrieve_response_code( $response );
+		if ( 200 !== $status ) {
+			$this->demo_catalog_error = sprintf( esc_html__( 'The demo server returned HTTP %d while loading the catalog.', 'jeg-elementor-kit' ), $status );
 			return false;
 		}
 		$data = wp_remote_retrieve_body( $response );
 		$data = $this->filter_demo_data( $data );
 
 		if ( false === $data ) {
+			$this->demo_catalog_error = esc_html__( 'The demo server returned an invalid catalog.', 'jeg-elementor-kit' );
 			return false;
 		}
 
@@ -1732,6 +1795,14 @@ class Api {
 	public function uninstall_content( $demo, $type ) {
 		$option_name  = essential_import_demo_key( $demo );
 		$option_value = get_option( $option_name, array() );
+		$shop_lock = null;
+		try {
+			if ( 'uninstall-content' === $type && ( isset( $option_value['shop'] ) || Shop_Import::has_context( $demo ) ) ) {
+				$shop_lock = Shop_Import::lock( $demo );
+				$option_value = get_option( $option_name, array() );
+				Shop_Import::cleanup( $demo, $option_value );
+			}
+
 
 		if ( 'uninstall-style' === $type ) {
 			unset( $option_value['style'] );
@@ -1749,6 +1820,7 @@ class Api {
 		}
 
 		if ( 'uninstall-content' === $type ) {
+			unset( $option_value['elementskit_menu_pending'] );
 			$pages = isset( $option_value['page'] ) ? $option_value['page'] : '';
 
 			if ( $pages && is_array( $pages ) ) {
@@ -1782,6 +1854,7 @@ class Api {
 				unset( $option_value['mega-menu'] );
 			}
 
+			Product_Terms_Import::cleanup( $option_value );
 			if ( isset( $option_value['term'] ) ) {
 				wp_delete_term( $option_value['term'], 'product_cat' );
 			}
@@ -1794,6 +1867,10 @@ class Api {
 				'message' => esc_html__( 'Completed', 'jeg-elementor-kit' ),
 			)
 		);
+		} catch ( \RuntimeException $error ) {
+			return $this->response_error( $error->getMessage(), 400, 'jkit_demo_shop_cleanup_failed' );
+		} finally { Shop_Import::unlock( $demo, $shop_lock ); }
+
 	}
 
 	/**
@@ -1809,7 +1886,36 @@ class Api {
 		$option_name       = essential_import_demo_key( $demo );
 		$import_data       = get_option( $option_name, array() );
 		$data              = $request->get_param( 'data' );
+		$shop_lock = null;
+		$shop = is_array( $data ) && ( array_key_exists( 'jkit_shop_transport', $data ) || array_key_exists( 'jkit_record_key', $data ) );
+		// Global styles are a separate, unmarked stage after package content.
+		$global_styles = is_array( $data ) && 'elementor_library' === ( $data['type'] ?? '' ) && is_array( $data['metadata'] ?? null ) && 'global-styles' === ( $data['metadata']['template_type'] ?? '' );
+		$shop_context = Shop_Import::has_context( $demo );
+		try {
+			if ( is_array( $data ) && 'product' === ( $data['type'] ?? '' ) && array_key_exists( 'product_categories', $data ) ) { Product_Terms_Import::validate( $data['product_categories'] ); }
+			if ( $shop || ( $shop_context && ! $global_styles ) ) {
+				Shop_Import::validate_payload( $demo, $data );
+				$shop_lock = Shop_Import::lock( $demo );
+				$import_data = get_option( $option_name, array() );
+				$retry_id = Shop_Import::begin( $demo, $data, $import_data );
+				if ( $retry_id && ! empty( $import_data['shop']['records'][ $data['jkit_record_key'] ]['complete'] ) ) {
+					if ( true === $request->get_param( 'last_content' ) ) { Shop_Import::finalize( $demo, $import_data ); }
+					return $this->response_success( array( 'id' => $retry_id, 'url' => get_permalink( $retry_id ), 'message' => esc_html__( 'Completed', 'jeg-elementor-kit' ), 'status' => esc_html__( 'Importing contents', 'jeg-elementor-kit' ) ) );
+				}
+			} elseif ( $shop_context ) {
+				$shop_lock = Shop_Import::lock( $demo );
+				$import_data = get_option( $option_name, array() );
+			}
+
+		if ( isset( $data['elementor_pro_transport'] ) ) {
+			try {
+				Elementor_Pro_Import::validate( $data );
+			} catch ( \RuntimeException $error ) {
+				return $this->response_error( $error->getMessage() );
+			}
+		}
 		$elementor_version = defined( 'ELEMENTOR_VERSION' ) ? ELEMENTOR_VERSION : '3.0.0';
+		$shop_url = $shop ? $import_data['shop']['identity']['url'] : null;
 		$args              = array(
 			'post_title'   => sanitize_text_field( $data['title'] ),
 			'post_type'    => sanitize_text_field( $data['type'] ),
@@ -1819,11 +1925,42 @@ class Api {
 				'_elementor_edit_mode'     => 'builder',
 				'_elementor_template_type' => $data['metadata']['template_type'],
 				'_wp_page_template'        => $data['metadata']['wp_page_template'],
-				'_elementor_page_settings' => $data['page_settings'],
-				'_elementor_data'          => isset( $data['content'] ) ? $data['content'] : '',
+				'_elementor_page_settings' => $shop ? Shop_Import::resolve_links( $data['page_settings'], $shop_url ) : $data['page_settings'],
+				'_elementor_data'          => $shop ? Shop_Import::resolve_links( $data['content'], $shop_url ) : ( isset( $data['content'] ) ? $data['content'] : '' ),
 				'_elementor_version'       => $elementor_version,
 			),
 		);
+
+		// New exports carry canonical slugs; older exports may omit them.
+		if ( ! empty( $data['slug'] ) ) {
+			$args['post_name'] = sanitize_title( $data['slug'] );
+		}
+
+		$post_tag_ids = null;
+		if ( 'post' === $args['post_type'] ) {
+			foreach ( array( 'post_date', 'post_date_gmt' ) as $field ) {
+				if ( ! empty( $data[ $field ] ) && is_string( $data[ $field ] ) && preg_match( '/^([0-9]{4})-([0-9]{2})-([0-9]{2}) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$/', $data[ $field ], $date ) && wp_checkdate( (int) $date[2], (int) $date[3], (int) $date[1], $data[ $field ] ) ) {
+					$args[ $field ] = $data[ $field ];
+				}
+			}
+			if ( isset( $data['categories'] ) && is_array( $data['categories'] ) ) {
+				$categories = array();
+				foreach ( $data['categories'] as $category ) {
+					$term_id = $this->import_content_category( $category );
+					if ( is_wp_error( $term_id ) ) {
+						return $this->response_error( $term_id->get_error_message() );
+					}
+					$categories[] = $term_id;
+				}
+				$args['post_category'] = $categories;
+			}
+			if ( array_key_exists( 'tags', $data ) ) {
+				$post_tag_ids = $this->import_content_post_tags( $data['tags'] );
+				if ( is_wp_error( $post_tag_ids ) ) {
+					return $this->response_error( $post_tag_ids->get_error_message(), 400, 'jkit_demo_post_tags_failed' );
+				}
+			}
+		}
 
 		if ( 'global-styles' === $data['metadata']['template_type'] ) {
 			$args['post_title'] = sanitize_text_field( $data['title'] ) . ': ' . sanitize_text_field( $request->get_param( 'title' ) );
@@ -1853,14 +1990,36 @@ class Api {
 			$args['post_name'] = $data['slug'];
 		}
 
-		if ( 'nav_menu' === sanitize_text_field( $data['type'] ) ) {
-			$post_id = essential_import_menu( $data['title'], $data['nav_menu_item_setting'], $demo );
+		if ( $shop ) {
+			$args['meta_input']['jkit_shop_package'] = $data['jkit_shop_transport']['package'];
+			$args['meta_input']['jkit_shop_record'] = $data['jkit_record_key'];
+			$args['meta_input']['jkit_shop_hash'] = hash( 'sha256', wp_json_encode( $data ) );
+		}
+
+		if ( $shop && $retry_id ) {
+			$post_id = $retry_id;
+		} elseif ( 'nav_menu' === sanitize_text_field( $data['type'] ) ) {
+			$post_id = $shop ? wp_create_nav_menu( $data['title'] . ' ' . ucwords( $demo ) ) : essential_import_menu( $data['title'], $data['nav_menu_item_setting'], $demo );
 		} else {
+			$missing_menus = array();
+			$args['meta_input']['_elementor_data'] = $this->import_elementskit_menus( $args['meta_input']['_elementor_data'], $import_data['menu'] ?? array(), $missing_menus );
 			if ( is_array( $args['meta_input']['_elementor_data'] ) ) {
 				$args['meta_input']['_elementor_data'] = json_encode( $args['meta_input']['_elementor_data'] );
 			}
 
 			$post_id = wp_insert_post( wp_slash( $args ) );
+		}
+
+		if ( $shop ) { Shop_Import::record( $demo, $data, $post_id, $import_data ); }
+
+		if ( ! is_wp_error( $post_id ) && $post_id && null !== $post_tag_ids ) {
+			$assigned_tags = wp_set_post_terms( $post_id, $post_tag_ids, 'post_tag', false );
+			if ( is_wp_error( $assigned_tags ) ) {
+				// Keep the created post in the import inventory for normal cleanup.
+				$import_data['page'][ $post_id ] = isset( $data['slug'] ) ? $data['slug'] : $post_id;
+				update_option( $option_name, $import_data );
+				return $this->response_error( $assigned_tags->get_error_message(), 400, 'jkit_demo_post_tags_failed' );
+			}
 		}
 
 		if ( ! is_wp_error( $post_id ) ) {
@@ -1881,7 +2040,9 @@ class Api {
 				$this->import_content_setup_404_template( $data, $post_id );
 			}
 
+			update_option( $option_name, $import_data );
 			$import_data = $this->import_content_setup_featured_image( $data, $post_id, $import_data );
+			update_option( $option_name, $import_data );
 			$import_data = $this->import_content_setup_product_term( $data, $post_id, $import_data );
 
 			$this->import_content_setup_pages( $data, $post_id );
@@ -1889,7 +2050,42 @@ class Api {
 			$this->import_content_setup_header_footer_order( $data, $post_id );
 		}
 
+		if ( ! is_wp_error( $post_id ) && isset( $data['elementor_pro_transport'] ) ) {
+			try {
+				$import_data = Elementor_Pro_Import::record( $data, $post_id, $import_data );
+				update_option( $option_name, $import_data );
+				if ( Elementor_Pro_Import::finalize( $import_data['elementor_pro_pending'] ) ) {
+					$import_data['elementor_pro_pending']['completed'] = true;
+					update_option( $option_name, $import_data );
+				}
+			} catch ( \RuntimeException $error ) {
+				return $this->response_error( $error->getMessage() );
+			}
+		}
+		// Resolve only this run's recorded ElementsKit widgets after menus exist.
+		if ( ! is_wp_error( $post_id ) ) {
+			$unresolved = array();
+			$this->import_elementskit_menus( $data['content'] ?? '', $import_data['menu'] ?? array(), $unresolved );
+			if ( $unresolved ) { $import_data['elementskit_menu_pending'][ $post_id ] = true; }
+			if ( 'nav_menu' === $data['type'] || true === $request->get_param( 'last_content' ) ) {
+				foreach ( array_keys( $import_data['elementskit_menu_pending'] ?? array() ) as $pending_id ) {
+					$raw = get_post_meta( $pending_id, '_elementor_data', true );
+					$content = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
+					$missing = array();
+					$resolved = $this->import_elementskit_menus( $content, $import_data['menu'] ?? array(), $missing );
+					if ( ! $missing && is_array( $resolved ) ) {
+						update_post_meta( $pending_id, '_elementor_data', wp_slash( wp_json_encode( $resolved ) ) );
+						unset( $import_data['elementskit_menu_pending'][ $pending_id ] );
+					} elseif ( true === $request->get_param( 'last_content' ) ) {
+						update_option( $option_name, $import_data );
+						return $this->response_error( 'ElementsKit navigation menu could not be mapped: ' . implode( ', ', $missing ) . '. Include its menu in the export and retry the import.' );
+					}
+				}
+			}
+		}
 		update_option( $option_name, $import_data );
+		if ( $shop ) { Shop_Import::complete_record( $demo, $data, $import_data ); }
+		if ( $shop && true === $request->get_param( 'last_content' ) ) { Shop_Import::finalize( $demo, $import_data ); }
 
 		return $this->response_success(
 			array(
@@ -1899,6 +2095,75 @@ class Api {
 				'status'  => esc_html__( 'Importing contents', 'jeg-elementor-kit' ),
 			)
 		);
+		} catch ( \RuntimeException $error ) {
+			return $this->response_error( $error->getMessage(), 400, 'jkit_demo_shop_import_failed' );
+		} finally { Shop_Import::unlock( $demo, $shop_lock ); }
+
+	}
+
+	/**
+	 * Resolve exported categories by slug, preserving their parent hierarchy.
+	 *
+	 * @param array $category Exported category.
+	 * @param int   $depth Ancestor depth limit for malformed exports.
+	 * @return int|\WP_Error
+	 */
+	private function import_content_category( $category, $depth = 0 ) {
+		if ( ! is_array( $category ) || empty( $category['name'] ) || empty( $category['slug'] ) || $depth > 20 ) {
+			return new \WP_Error( 'jkit_invalid_category', esc_html__( 'Invalid demo category data.', 'jeg-elementor-kit' ) );
+		}
+		$parent = 0;
+		if ( ! empty( $category['parent'] ) ) {
+			$parent = $this->import_content_category( $category['parent'], $depth + 1 );
+			if ( is_wp_error( $parent ) ) {
+				return $parent;
+			}
+		}
+		$slug = sanitize_title( $category['slug'] );
+		$term = get_term_by( 'slug', $slug, 'category' );
+		if ( $term ) {
+			return (int) $term->term_id;
+		}
+		$term = wp_insert_term(
+			wp_slash( sanitize_text_field( $category['name'] ) ),
+			'category',
+			array( 'slug' => $slug, 'parent' => $parent )
+		);
+		return is_wp_error( $term ) ? $term : (int) $term['term_id'];
+	}
+
+	/**
+	 * Resolve post tags using destination term IDs, never source database IDs.
+	 *
+	 * @param array $tags Exported tag names and slugs.
+	 * @return array|\WP_Error
+	 */
+	private function import_content_post_tags( $tags ) {
+		if ( ! is_array( $tags ) ) {
+			return new \WP_Error( 'jkit_invalid_post_tags', esc_html__( 'Invalid demo post tag data.', 'jeg-elementor-kit' ) );
+		}
+		$ids = array();
+		foreach ( $tags as $tag ) {
+			if ( ! is_array( $tag ) || ! isset( $tag['name'], $tag['slug'] ) || ! is_string( $tag['name'] ) || ! is_string( $tag['slug'] ) ) {
+				return new \WP_Error( 'jkit_invalid_post_tags', esc_html__( 'Invalid demo post tag data.', 'jeg-elementor-kit' ) );
+			}
+			$name = sanitize_text_field( $tag['name'] );
+			$slug = sanitize_title( $tag['slug'] );
+			if ( '' === $name || '' === $slug ) {
+				return new \WP_Error( 'jkit_invalid_post_tags', esc_html__( 'Invalid demo post tag data.', 'jeg-elementor-kit' ) );
+			}
+			$term = get_term_by( 'slug', $slug, 'post_tag' );
+			if ( $term ) {
+				$ids[] = (int) $term->term_id;
+				continue;
+			}
+			$term = wp_insert_term( wp_slash( $name ), 'post_tag', array( 'slug' => $slug ) );
+			if ( is_wp_error( $term ) ) {
+				return $term;
+			}
+			$ids[] = (int) $term['term_id'];
+		}
+		return array_values( array_unique( $ids ) );
 	}
 
 	/**
@@ -1911,6 +2176,16 @@ class Api {
 	 * @return array $import_data imported.
 	 */
 	private function import_content_setup_product_term( $data, $product_id, $import_data ) {
+		if ( 'product' === sanitize_text_field( $data['type'] ) && array_key_exists( 'product_categories', $data ) ) {
+			Product_Terms_Import::apply( $data['product_categories'], $product_id, $this->demo, $import_data, function ( $url ) {
+				$existing = $this->image_exist( $url );
+				if ( $existing ) { return $existing; }
+				$image = $this->add_image( $url, $this->demo );
+				if ( ! is_wp_error( $image ) ) { $image['count'] = true; }
+				return $image;
+			} );
+			return $import_data;
+		}
 		if ( 'product' === sanitize_text_field( $data['type'] ) ) {
 			$term = term_exists( $this->demo, 'product_cat' );
 
@@ -2107,6 +2382,7 @@ class Api {
 	 * @return void
 	 */
 	private function import_content_setup_404_template( $data, $post_id ) {
+		if ( isset( $data['elementor_pro_template'] ) || ! empty( $data['saved_library_template'] ) ) { return; }
 		if ( strpos( $data['title'], '404' ) !== false ) {
 			update_option( 'jkit_notfound_template', $post_id );
 		}
@@ -2122,10 +2398,11 @@ class Api {
 	 * @return array
 	 */
 	private function import_content_setup_featured_image( $data, $post_id, $import_data ) {
-		if ( in_array( sanitize_text_field( $data['type'] ), array( 'post', 'product' ) ) && isset( $data['thumbnail'] ) ) {
+		if ( in_array( sanitize_text_field( $data['type'] ), array( 'post', 'product' ) ) && ! empty( $data['thumbnail'] ) ) {
 			$image_id = $this->manage_featured_image( $post_id, $data['thumbnail'] );
 
-			if ( $image_id ) {
+			if ( is_wp_error( $image_id ) ) { throw new \RuntimeException( $image_id->get_error_message() ); }
+			if ( $image_id && get_post_meta( $image_id, '_jkit_import_demo', true ) === essential_import_demo_key( $this->demo ) ) {
 				$import_data['image'][ $image_id ] = $image_id;
 			}
 		}
@@ -2163,7 +2440,7 @@ class Api {
 			update_option( 'woocommerce_myaccount_page_id', $post_id );
 		}
 
-		if ( isset( $data['slug'] ) && strpos( $data['slug'], 'shop' ) !== false ) {
+		if ( ! isset( $data['jkit_shop_transport'] ) && isset( $data['slug'] ) && strpos( $data['slug'], 'shop' ) !== false ) {
 			update_option( 'woocommerce_shop_page_id', $post_id );
 		}
 	}
@@ -2177,6 +2454,27 @@ class Api {
 	 */
 	private function text_filter( $text ) {
 		return preg_replace_callback( '/(\{{' . essential_get_theme_filter_key() . '.*?\}})/', array( $this, 'trim_convert_tag' ), $text );
+	}
+
+	/** Resolve only imported menus; ElementsKit's editor control stores a slug. */
+	private function import_elementskit_menus( $elements, $menus, &$missing ) {
+		if ( ! is_array( $elements ) ) { return $elements; }
+		if ( 'ekit-nav-menu' === ( $elements['widgetType'] ?? '' ) && ! empty( $elements['settings']['elementskit_nav_menu'] ) ) {
+			$reference = $elements['settings']['elementskit_nav_menu'];
+			$ids = is_string( $reference ) ? array_keys( $menus, $reference, true ) : array();
+			$menu = 1 === count( $ids ) ? wp_get_nav_menu_object( $ids[0] ) : false;
+			if ( $menu && ! is_wp_error( $menu ) && ! empty( $menu->slug ) ) {
+				$elements['settings']['elementskit_nav_menu'] = $menu->slug;
+			} else {
+				$missing[] = is_scalar( $reference ) ? (string) $reference : '(invalid reference)';
+			}
+		}
+		if ( isset( $elements['elType'] ) || isset( $elements['widgetType'] ) ) {
+			if ( isset( $elements['elements'] ) ) { $elements['elements'] = $this->import_elementskit_menus( $elements['elements'], $menus, $missing ); }
+		} else {
+			foreach ( $elements as $key => $element ) { if ( is_array( $element ) ) { $elements[ $key ] = $this->import_elementskit_menus( $element, $menus, $missing ); } }
+		}
+		return $elements;
 	}
 
 	/**
@@ -2392,11 +2690,12 @@ class Api {
 		if ( is_int( $thumbnail ) ) {
 			$data = array( 'id' => $thumbnail );
 		} else {
-			$data = $this->image_exist( esc_url( $thumbnail ) );
+			$data = $this->image_exist( esc_url_raw( $thumbnail ) );
 		}
 
 		if ( ! $data ) {
-			$data = $this->add_image( $thumbnail );
+			$data = $this->add_image( $thumbnail, $this->demo );
+			if ( is_wp_error( $data ) ) { return $data; }
 		}
 
 		if ( ! empty( $data['id'] ) ) {
@@ -2487,18 +2786,21 @@ class Api {
 		// return $this->response_error( esc_html__( 'You are not allowed to perform this action.', 'jeg-elementor-kit' ) );
 		// }
 
-		$image        = esc_url( $request->get_param( 'image' ) );
+		$image        = esc_url_raw( $request->get_param( 'image' ) );
 		$demo         = sanitize_text_field( $request->get_param( 'demo' ) );
 		$data         = $this->image_exist( $image );
 		$option_name  = essential_import_demo_key( $demo );
 		$option_value = get_option( $option_name, array() );
 
 		if ( ! $data ) {
-			$data          = $this->add_image( $image );
+			$data = $this->add_image( $image, $demo );
+			if ( is_wp_error( $data ) ) {
+				return $this->response_error( $data->get_error_message(), 502, $data->get_error_code() );
+			}
 			$data['count'] = true;
 		}
 
-		if ( $data && isset( $data['id'] ) ) {
+		if ( $data && isset( $data['id'] ) && ! empty( $data['count'] ) ) {
 			$option_value['image'][ $data['id'] ] = $data['id'];
 
 			update_option( $option_name, $option_value );
@@ -2513,74 +2815,138 @@ class Api {
 	 * Handle import image, and return file ID when process complete
 	 *
 	 * @param string $image image.
+	 * @param string $demo Demo identifier for attachment ownership.
 	 *
-	 * @return int|null
+	 * @return array|\WP_Error
 	 */
-	private function add_image( $image ) {
-		$file_name = basename( $image );
-		$upload    = wp_upload_bits( $file_name, null, '' );
-
-		if ( isset( $upload['file'] ) ) {
-			$this->fetch_file( $image, $upload['file'] );
+	private function add_image( $image, $demo = '' ) {
+		$file_name = sanitize_file_name( basename( (string) wp_parse_url( $image, PHP_URL_PATH ) ) );
+		if ( '' === $file_name ) {
+			return new \WP_Error( 'jkit_demo_media_url', esc_html__( 'The demo image URL has no filename.', 'jeg-elementor-kit' ) );
+		}
+		$upload = wp_upload_bits( $file_name, null, '' );
+		if ( ! empty( $upload['error'] ) || empty( $upload['file'] ) ) {
+			return new \WP_Error( 'jkit_demo_media_write_failed', esc_html__( 'Unable to create the demo image upload file.', 'jeg-elementor-kit' ) );
 		}
 
-		if ( isset( $upload['file'] ) && $upload['file'] ) {
-			$file_loc  = $upload['file'];
-			$file_name = basename( $upload['file'] );
-			$file_type = wp_check_filetype( $file_name );
-
-			$attachment = array(
-				'post_mime_type' => $file_type['type'],
-				'post_title'     => preg_replace( '/\.[^.]+$/', '', basename( $file_name ) ),
-				'post_content'   => '',
-				'post_status'    => 'inherit',
-			);
-
-			include_once ABSPATH . 'wp-admin/includes/image.php';
-			$attach_id             = wp_insert_attachment( $attachment, $file_loc );
-			$attach_data           = wp_generate_attachment_metadata( $attach_id, $file_loc );
-			$attach_data['source'] = $image;
-
-			wp_update_attachment_metadata( $attach_id, $attach_data );
-
-			return array(
-				'id'  => $attach_id,
-				'url' => $upload['url'],
-			);
-		} else {
-			return null;
+		$result = $this->fetch_file( $image, $upload['file'] );
+		if ( is_wp_error( $result ) ) {
+			wp_delete_file( $upload['file'] );
+			return $result;
 		}
+		$mime = $this->validate_demo_image( $upload['file'] );
+		if ( ! $mime ) {
+			wp_delete_file( $upload['file'] );
+			return new \WP_Error( 'jkit_demo_invalid_image', sprintf(
+				/* translators: %s: Image filename, without URL credentials/query. */
+				esc_html__( 'Downloaded demo image %s is empty or invalid.', 'jeg-elementor-kit' ),
+				$file_name
+			) );
+		}
+
+		$attachment = array(
+			'post_mime_type' => $mime,
+			'post_title'     => preg_replace( '/\.[^.]+$/', '', basename( $upload['file'] ) ),
+			'post_content'   => '',
+			'post_status'    => 'inherit',
+		);
+		include_once ABSPATH . 'wp-admin/includes/image.php';
+		$attach_id = wp_insert_attachment( $attachment, $upload['file'], 0, true );
+		if ( is_wp_error( $attach_id ) || ! $attach_id ) {
+			wp_delete_file( $upload['file'] );
+			return new \WP_Error( 'jkit_demo_media_attachment_failed', esc_html__( 'Unable to register the downloaded demo image.', 'jeg-elementor-kit' ) );
+		}
+		$attach_data = wp_generate_attachment_metadata( $attach_id, $upload['file'] );
+		if ( ! is_array( $attach_data ) || ( 'image/svg+xml' !== $mime && empty( $attach_data['width'] ) ) ) {
+			wp_delete_attachment( $attach_id, true );
+			return new \WP_Error( 'jkit_demo_image_metadata_failed', esc_html__( 'Unable to generate demo image metadata.', 'jeg-elementor-kit' ) );
+		}
+		$attach_data['source'] = $image;
+		wp_update_attachment_metadata( $attach_id, $attach_data );
+		update_post_meta( $attach_id, '_jkit_import_source', $image );
+		update_post_meta( $attach_id, '_jkit_import_demo', essential_import_demo_key( $demo ) );
+		if ( ( wp_get_attachment_metadata( $attach_id )['source'] ?? null ) !== $image || get_post_meta( $attach_id, '_jkit_import_source', true ) !== $image || get_post_meta( $attach_id, '_jkit_import_demo', true ) !== essential_import_demo_key( $demo ) ) {
+			wp_delete_attachment( $attach_id, true );
+			return new \WP_Error( 'jkit_demo_image_metadata_failed', esc_html__( 'Unable to save demo image metadata.', 'jeg-elementor-kit' ) );
+		}
+
+		return array( 'id' => $attach_id, 'url' => $upload['url'] );
+	}
+
+	/** Validate media bytes before registering or reusing a demo attachment. */
+	private function validate_demo_image( $path ) {
+		if ( ! is_string( $path ) || '' === $path ) {
+			return false;
+		}
+		clearstatcache( true, $path );
+		if ( ! is_file( $path ) || ! is_readable( $path ) || ! filesize( $path ) ) {
+			return false;
+		}
+		$type = wp_check_filetype( basename( $path ) );
+		if ( empty( $type['type'] ) ) {
+			return false;
+		}
+		$mime = wp_get_image_mime( $path );
+		if ( $mime ) {
+			$size = wp_getimagesize( $path );
+			return $type['type'] === $mime && $size && $size[0] > 0 && $size[1] > 0 ? $mime : false;
+		}
+		// The importer already supports SVG widget icons. Check XML shape without
+		// expanding entities or fetching external resources; this is not sanitization.
+		if ( 'image/svg+xml' !== $type['type'] || 'svg' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) || ! class_exists( '\DOMDocument' ) ) {
+			return false;
+		}
+		$xml = file_get_contents( $path );
+		if ( false === $xml || preg_match( '/<!DOCTYPE|<!ENTITY/i', $xml ) ) {
+			return false;
+		}
+		$previous = libxml_use_internal_errors( true );
+		$document = new \DOMDocument();
+		$valid = $document->loadXML( $xml, LIBXML_NONET ) && $document->documentElement && 'svg' === $document->documentElement->localName;
+		libxml_clear_errors();
+		libxml_use_internal_errors( $previous );
+		return $valid ? 'image/svg+xml' : false;
 	}
 
 	/**
-	 * Download file and save to file system
+	 * Download media, checking HTTP and filesystem outcomes.
 	 *
-	 * @param string $url url.
-	 * @param string $file_path file path.
-	 *
-	 * @return array|bool
+	 * @param string $url Source URL.
+	 * @param string|false $file_path Destination or false for headers only.
+	 * @return array|\WP_Error
 	 */
 	public function fetch_file( $url, $file_path ) {
-		$http     = new \WP_Http();
+		$http = new \WP_Http();
 		$response = $http->get( $url );
-
 		if ( is_wp_error( $response ) ) {
-			return false;
+			// Do not expose query strings, credentials or raw upstream error bodies.
+			return new \WP_Error( 'jkit_demo_media_request_failed', esc_html__( 'Unable to download the demo image (network request failed).', 'jeg-elementor-kit' ) );
 		}
-
-		$headers             = wp_remote_retrieve_headers( $response );
-		$headers['response'] = wp_remote_retrieve_response_code( $response );
-
-		if ( false == $file_path ) {
+		$status = wp_remote_retrieve_response_code( $response );
+		if ( 200 !== (int) $status ) {
+			return new \WP_Error( 'jkit_demo_media_http_error', sprintf( esc_html__( 'Unable to download the demo image (HTTP %d).', 'jeg-elementor-kit' ), (int) $status ) );
+		}
+		$headers = array();
+		foreach ( wp_remote_retrieve_headers( $response ) as $name => $value ) {
+			$headers[ $name ] = $value;
+		}
+		$headers['response'] = $status;
+		if ( false === $file_path ) {
 			return $headers;
 		}
-
-		// GET request - write it to the supplied filename.
+		$body = wp_remote_retrieve_body( $response );
+		if ( '' === $body ) {
+			return new \WP_Error( 'jkit_demo_empty_image', esc_html__( 'The demo image download returned an empty file.', 'jeg-elementor-kit' ) );
+		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
-		WP_Filesystem();
 		global $wp_filesystem;
-		$wp_filesystem->put_contents( $file_path, wp_remote_retrieve_body( $response ), FS_CHMOD_FILE );
-
+		if ( ! WP_Filesystem() || ! $wp_filesystem || ! $wp_filesystem->put_contents( $file_path, $body, FS_CHMOD_FILE ) ) {
+			return new \WP_Error( 'jkit_demo_media_write_failed', esc_html__( 'Unable to save the downloaded demo image.', 'jeg-elementor-kit' ) );
+		}
+		clearstatcache( true, $file_path );
+		if ( ! is_file( $file_path ) || filesize( $file_path ) !== strlen( $body ) ) {
+			return new \WP_Error( 'jkit_demo_media_write_failed', esc_html__( 'The demo image file was not saved completely.', 'jeg-elementor-kit' ) );
+		}
 		return $headers;
 	}
 
@@ -2592,18 +2958,28 @@ class Api {
 	 * @return array|boolean
 	 */
 	private function image_exist( $url ) {
-		$file        = pathinfo( $url );
 		$attachments = new \WP_Query(
 			array(
-				'post_type' => 'attachment',
-				'name'      => $file['filename'],
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'posts_per_page' => -1,
+				'no_found_rows'  => true,
+				'meta_query'     => array(
+					array(
+						'key'     => '_wp_attachment_metadata',
+						'value'   => '"source";' . serialize( $url ),
+						'compare' => 'LIKE',
+					),
+				),
 			)
 		);
 
-		foreach ( $attachments->posts as $post ) {
+		$imported = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => -1, 'meta_key' => '_jkit_import_source', 'meta_value' => $url ) );
+		foreach ( array_merge( $imported, $attachments->posts ) as $post ) {
 			$metadata = wp_get_attachment_metadata( $post->ID );
 
-			if ( isset( $metadata['source'] ) && $url === $metadata['source'] ) {
+			$mime = $this->validate_demo_image( get_attached_file( $post->ID ) );
+			if ( isset( $metadata['source'] ) && $url === $metadata['source'] && $mime && $mime === get_post_mime_type( $post->ID ) ) {
 				$attachment_url = wp_get_attachment_url( $post->ID );
 				return array(
 					'id'  => $post->ID,
@@ -2611,7 +2987,6 @@ class Api {
 				);
 			}
 
-			return false;
 		}
 
 		return false;
@@ -2694,13 +3069,48 @@ class Api {
 					'demo'   => $request->get_param( 'demo' ),
 					'domain' => $request->get_param( 'content' ),
 					'code'   => $request->get_param( 'code' ),
+					'capabilities' => Shop_Import::capabilities(),
 				),
 			)
 		);
 
-		$response = wp_remote_retrieve_body( $remote_request );
+		if ( is_wp_error( $remote_request ) ) {
+			return $this->response_error(
+				sprintf( esc_html__( 'Unable to load demo configuration: %s', 'jeg-elementor-kit' ), $remote_request->get_error_message() ),
+				502,
+				'jkit_demo_config_request_failed'
+			);
+		}
 
-		return $this->response_success( json_decode( $response ) );
+		$status = wp_remote_retrieve_response_code( $remote_request );
+		if ( 409 === $status ) {
+			$upstream_error = json_decode( wp_remote_retrieve_body( $remote_request ), true );
+			if ( is_array( $upstream_error ) && 'jkit_demo_update_required' === ( $upstream_error['code'] ?? '' ) ) { return $this->response_error( esc_html__( 'This demo requires a newer version of Jeg Kit. Update the plugin and try again.', 'jeg-elementor-kit' ), 409, 'jkit_demo_update_required' ); }
+		}
+		if ( 200 !== $status ) {
+			return $this->response_error(
+				sprintf( esc_html__( 'The demo server returned HTTP %d while loading the configuration.', 'jeg-elementor-kit' ), $status ),
+				502,
+				'jkit_demo_config_request_failed'
+			);
+		}
+
+		$response = json_decode( wp_remote_retrieve_body( $remote_request ), true );
+		$config   = is_string( $response ) ? json_decode( $response, true ) : null;
+		if ( is_array( $config ) && ! array_key_exists( 'plugins', $config ) ) {
+			return $this->response_error( esc_html__( 'Demo configuration is missing plugin dependencies. Re-export this demo with its required plugins selected.', 'jeg-elementor-kit' ), 502, 'jkit_demo_missing_plugins' );
+		}
+		if ( ! is_array( $config ) || ! isset( $config['plugins'], $config['contents'] ) || ! is_array( $config['plugins'] ) || ! is_array( $config['contents'] ) ) {
+			return $this->response_error( esc_html__( 'The demo server returned an invalid configuration. Please try again or contact support.', 'jeg-elementor-kit' ), 502, 'jkit_demo_invalid_config' );
+		}
+
+		try {
+			Shop_Import::prepare_config( sanitize_text_field( $request->get_param( 'demo' ) ), $config );
+		} catch ( \RuntimeException $error ) {
+			return $this->response_error( $error->getMessage(), 400, 'jkit_demo_shop_config_failed' );
+		}
+
+		return $this->response_success( $response );
 	}
 
 	/**
@@ -2723,13 +3133,47 @@ class Api {
 				'body'    => array(
 					'demo'    => $request->get_param( 'demo' ),
 					'content' => $request->get_param( 'content' ),
+					'capabilities' => Shop_Import::capabilities(),
 				),
 			)
 		);
 
-		$response = wp_remote_retrieve_body( $remote_request );
+		if ( is_wp_error( $remote_request ) ) {
+			return $this->response_error(
+				sprintf( esc_html__( 'Unable to load demo content: %s', 'jeg-elementor-kit' ), $remote_request->get_error_message() ),
+				502,
+				'jkit_demo_content_request_failed'
+			);
+		}
 
-		return $this->response_success( json_decode( $response ) );
+		$status = wp_remote_retrieve_response_code( $remote_request );
+		if ( 200 !== $status ) {
+			return $this->response_error(
+				sprintf( esc_html__( 'The demo server returned HTTP %d while loading the content.', 'jeg-elementor-kit' ), $status ),
+				502,
+				'jkit_demo_content_request_failed'
+			);
+		}
+
+		// The catalog returns a JSON string containing the exported content record.
+		$response = json_decode( wp_remote_retrieve_body( $remote_request ) );
+		$content  = is_string( $response ) ? json_decode( $response ) : null;
+		if ( ! is_object( $content ) || ! isset( $content->type, $content->metadata, $content->page_settings ) || ! property_exists( $content, 'content' ) ) {
+			return $this->response_error(
+				esc_html__( 'The demo server returned invalid or missing content. Re-export this demo or contact support.', 'jeg-elementor-kit' ),
+				502,
+				'jkit_demo_invalid_content'
+			);
+		}
+
+		$payload = json_decode( $response, true );
+		$demo = sanitize_text_field( $request->get_param( 'demo' ) );
+		if ( array_key_exists( 'jkit_shop_transport', $payload ) || ( Shop_Import::has_context( $demo ) && 'global' !== $request->get_param( 'content' ) ) ) {
+			try { Shop_Import::validate_download( $demo, $request->get_param( 'content' ), $payload ); }
+			catch ( \RuntimeException $error ) { return $this->response_error( $error->getMessage(), 400, 'jkit_demo_shop_content_failed' ); }
+		}
+
+		return $this->response_success( $response );
 	}
 
 	/**
@@ -3048,18 +3492,19 @@ class Api {
 			\Elementor\Plugin::instance()->db->switch_to_post( $editor_post_id );
 		}
 
-		$image        = esc_url( $data['image']['url'] );
+		$image        = esc_url_raw( $data['image']['url'] );
 		$demo         = sanitize_text_field( $data['template_id'] );
 		$data         = $this->image_exist( $image );
 		$option_name  = essential_import_demo_key( $demo );
 		$option_value = get_option( $option_name );
 
 		if ( ! $data ) {
-			$data          = $this->add_image( $image );
+			$data          = $this->add_image( $image, $demo );
+			if ( is_wp_error( $data ) ) { return $this->response_error( $data->get_error_message(), 502, $data->get_error_code() ); }
 			$data['count'] = true;
 		}
 
-		if ( $data && isset( $data['id'] ) ) {
+		if ( $data && isset( $data['id'] ) && ! empty( $data['count'] ) ) {
 			$option_value['image'][ $data['id'] ] = $data['id'];
 
 			update_option( $option_name, $option_value );
@@ -3090,16 +3535,17 @@ class Api {
 	 * Return error response
 	 *
 	 * @param array|string $message args.
+	 * @param int          $code HTTP status.
+	 * @param string       $error_code Optional WordPress REST error code.
 	 *
 	 * @return \WP_REST_Response
 	 */
-	private function response_error( $message, $code = 400 ) {
-		return new \WP_REST_Response(
-			array(
-				'message' => $message,
-			),
-			$code
-		);
+	private function response_error( $message, $code = 400, $error_code = '' ) {
+		$data = array( 'message' => $message );
+		if ( $error_code ) {
+			$data['code'] = $error_code;
+		}
+		return new \WP_REST_Response( $data, $code );
 	}
 
 	/**

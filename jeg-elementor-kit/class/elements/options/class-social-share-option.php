@@ -160,8 +160,8 @@ class Social_Share_Option extends Option_Abstract {
 			'responsive' => true,
 			'selectors'  => array(
 				'custom' => array(
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-after > i, {{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-after > svg'     => 'margin-left: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-before > i, {{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-before > svg '  => 'margin-right: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-after > i, {{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-after > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-after > .jkit-icon-svg'    => 'margin-left: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-before > i, {{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-before > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list span.icon-position-before > .jkit-icon-svg ' => 'margin-right: {{SIZE}}{{UNIT}};',
 				),
 			),
 			'dependency' => array(
@@ -271,7 +271,7 @@ class Social_Share_Option extends Option_Abstract {
 					'selectors' => array(
 						'custom' => array(
 							'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li{{CURRENT_ITEM}} a'     => 'color: {{VALUE}};',
-							'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li{{CURRENT_ITEM}} a svg' => 'fill: {{VALUE}};',
+							'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li{{CURRENT_ITEM}} a svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 						),
 					),
 				),
@@ -618,7 +618,7 @@ class Social_Share_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li a'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li a svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li a svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -674,7 +674,7 @@ class Social_Share_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li:hover a'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li:hover a svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-social-share .social-share-list > li:hover a svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

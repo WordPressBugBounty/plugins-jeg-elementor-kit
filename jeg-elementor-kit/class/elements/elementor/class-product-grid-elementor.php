@@ -39,7 +39,7 @@ class Product_Grid_Elementor extends Elementor_Kit_Abstract {
 	 * @return array
 	 */
 	public function get_style_depends() {
-		return array( 'jkit-icons' );
+		return array();
 	}
 
 	/**

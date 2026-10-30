@@ -2,6 +2,19 @@
 
 This file preserves the complete changelog history that was previously kept in `readme.txt` before shortening the WordPress.org-facing `Changelog` section to stay under the 5,000-word limit.
 
+## 3.3.0 - 30-10-2026
+
+* New: Added an Optimizer dashboard entry for Jeg Kit Pro users.
+* Improvement: Added image loading, fetch priority, and alt text controls to supported widgets.
+* Improvement: Added image loading options for Banner, Portfolio Gallery, and Post List backgrounds.
+* Improvement: Added optional inline CSS handling for supported styles.
+* Improvement: Added SVG icon rendering support and improved icon styling across widgets.
+* Improvement: Improved demo import compatibility for menus, forms, media, products, and shop templates.
+* Fix: Improved demo import error handling and background image import.
+* Fix: Improved compatibility with delayed JavaScript and menu interactions.
+* Fix: Corrected icon alignment and styling in several widgets, including Navigation Menu, Icon Box, Gallery, and Video Button.
+* Fix: Corrected Tabs alignment with gradient backgrounds and Post Author and Post Date alignment.
+
 ## 3.2.23 - 21-10-2026
 
 * Improvement: Added WPML compatibility for the Icon Box widget.

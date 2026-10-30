@@ -127,6 +127,19 @@ class Video_Button_Option extends Option_Abstract {
 	 * Set element option
 	 */
 	public function set_element_options() {
+		$this->options['sg_icon_layout'] = array(
+			'type'        => 'select',
+			'title'       => esc_html__( 'Icon Layout', 'jeg-elementor-kit' ),
+			'segment'     => 'segment_video',
+			'default'     => 'legacy',
+			'description' => esc_html__( 'Legacy preserves existing icon placement. Centered aligns the icon within the padded area.', 'jeg-elementor-kit' ),
+			'options'     => array(
+				'legacy'   => esc_html__( 'Legacy (preserve padding)', 'jeg-elementor-kit' ),
+				'centered' => esc_html__( 'Centered', 'jeg-elementor-kit' ),
+			),
+			'dependency' => array( array( 'field' => 'sg_video_button_style', 'operator' => '==', 'value' => 'icon' ) ),
+		);
+
 		$this->options['sg_video_button_style'] = array(
 			'type'    => 'select',
 			'title'   => esc_html__( 'Color Style', 'jeg-elementor-kit' ),
@@ -508,7 +521,7 @@ class Video_Button_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn i, {{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn span' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn svg'                                                                            => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn svg'                                                                            => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -583,7 +596,7 @@ class Video_Button_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn:hover i, {{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn:hover span' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn:hover svg'                                                                                  => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn:hover svg'                                                                                  => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -743,7 +756,7 @@ class Video_Button_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 			'dependency' => array(
@@ -769,8 +782,8 @@ class Video_Button_Option extends Option_Abstract {
 			'responsive' => true,
 			'selectors'  => array(
 				'custom' => array(
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button span.icon-position-before i' => 'margin-right: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button span.icon-position-after i'  => 'margin-left: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button span.icon-position-before i, {{WRAPPER}} .jeg-elementor-kit.jkit-video-button span.icon-position-before svg' => 'margin-right: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button span.icon-position-after i, {{WRAPPER}} .jeg-elementor-kit.jkit-video-button span.icon-position-after svg'  => 'margin-left: {{SIZE}}{{UNIT}};',
 				),
 			),
 			'dependency' => array(
@@ -801,7 +814,7 @@ class Video_Button_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn i' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -848,7 +861,7 @@ class Video_Button_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn:hover i' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn:hover svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-video-button .jkit-video-popup-btn:hover svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

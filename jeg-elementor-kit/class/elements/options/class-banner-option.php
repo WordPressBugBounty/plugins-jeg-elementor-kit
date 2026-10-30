@@ -134,6 +134,35 @@ class Banner_Option extends Option_Abstract {
 			'segment' => 'segment_banner',
 		);
 
+		$this->options['sg_banner_image_loading'] = array(
+			'type'    => 'select',
+			'title'   => esc_html__( 'Image Loading', 'jeg-elementor-kit' ),
+			'segment' => 'segment_banner',
+			'default' => 'normal',
+			'options' => array(
+				'normal' => esc_html__( 'Normal Load', 'jeg-elementor-kit' ),
+				'lazy'   => esc_html__( 'Lazy Load', 'jeg-elementor-kit' ),
+			),
+		);
+
+		$this->options['sg_banner_image_fetchpriority'] = array(
+			'type'       => 'select',
+			'title'      => esc_html__( 'Fetch Priority', 'jeg-elementor-kit' ),
+			'segment'    => 'segment_banner',
+			'default'    => 'auto',
+			'options'    => array(
+				'auto' => esc_html__( 'Auto', 'jeg-elementor-kit' ),
+				'high' => esc_html__( 'High', 'jeg-elementor-kit' ),
+			),
+			'dependency' => array(
+				array(
+					'field'    => 'sg_banner_image_loading',
+					'operator' => '==',
+					'value'    => 'normal',
+				),
+			),
+		);
+
 		$this->options['sg_banner_title'] = array(
 			'type'    => 'text',
 			'title'   => esc_html__( 'Title', 'jeg-elementor-kit' ),

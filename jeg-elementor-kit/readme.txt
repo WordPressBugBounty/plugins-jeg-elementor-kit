@@ -4,7 +4,7 @@ Tags: elementor, elements, addons, widgets, templates
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.23
+Stable tag: 3.3.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -203,6 +203,18 @@ Visit **[https://jegkit.com/](https://jegkit.com/)** for live demos, tutorials, 
 This major release introduces Mega Menu Builder, 114 demo templates, and a redesigned dashboard. Update now to explore new features and improved performance.
 
 == Changelog ==
+
+= 3.3.0 - 30-10-2026 =
+* New: Added an Optimizer dashboard entry for Jeg Kit Pro users.
+* Improvement: Added image loading, fetch priority, and alt text controls to supported widgets.
+* Improvement: Added image loading options for Banner, Portfolio Gallery, and Post List backgrounds.
+* Improvement: Added optional inline CSS handling for supported styles.
+* Improvement: Added SVG icon rendering support and improved icon styling across widgets.
+* Improvement: Improved demo import compatibility for menus, forms, media, products, and shop templates.
+* Fix: Improved demo import error handling and background image import.
+* Fix: Improved compatibility with delayed JavaScript and menu interactions.
+* Fix: Corrected icon alignment and styling in several widgets, including Navigation Menu, Icon Box, Gallery, and Video Button.
+* Fix: Corrected Tabs alignment with gradient backgrounds and Post Author and Post Date alignment.
 
 = 3.2.23 - 21-10-2026 =
 * Improvement: Added WPML compatibility for the Icon Box widget.

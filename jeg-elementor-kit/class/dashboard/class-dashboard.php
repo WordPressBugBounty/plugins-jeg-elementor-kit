@@ -248,6 +248,12 @@ class Dashboard {
 			'type'     => 'menu',
 		);
 
+		self::$framework_menu['optimizer'] = array(
+			'name'     => esc_html__( 'Optimizer', 'jeg-elementor-kit' ),
+			'priority' => 75,
+			'type'     => 'menu',
+		);
+
 		self::$framework_menu = apply_filters( 'jkit_dashboard_navigation_item', self::$framework_menu );
 	}
 
@@ -555,6 +561,32 @@ class Dashboard {
 					),
 				)
 			);
+
+			$post_id = absint( get_queried_object_id() );
+
+			if (
+				! is_admin() &&
+				is_admin_bar_showing() &&
+				is_singular( array( 'page', 'post' ) ) &&
+				$post_id &&
+				'publish' === get_post_status( $post_id ) &&
+				in_array( get_post_type( $post_id ), array( 'page', 'post' ), true ) &&
+				current_user_can( 'edit_post', $post_id )
+			) {
+				$optimizer_icon = '<img src="' . esc_url( JEG_ELEMENTOR_KIT_URL . '/assets/img/crown.svg' ) . '" width="24" height="24" alt="" aria-hidden="true" style="vertical-align: middle; margin-right: 6px; margin-bottom: 4px;"/>';
+
+				$admin_bar->add_menu(
+					array(
+						'id'    => 'jeg-kit-optimize-this-page',
+						'title' => $optimizer_icon . esc_html__( 'Optimize This Page', 'jeg-elementor-kit' ),
+						'href'  => esc_url( admin_url( 'admin.php?page=jkit&path=optimizer' ) ),
+						'meta'  => array(
+							'class' => 'button-upgrade-pro',
+							'title' => esc_html__( 'Optimize This Page', 'jeg-elementor-kit' ),
+						),
+					)
+				);
+			}
 		}
 	}
 
@@ -1521,9 +1553,21 @@ class Dashboard {
 				'title'       => 'Custom JS Footer',
 				'description' => 'Add functionality to your web footer with custom JavaScript.',
 			),
+			'JAdditionalInlineCSS'   => array(
+				'title'       => 'Inline CSS',
+				'description' => 'Render eligible Jeg Kit CSS inline when it is within the configured size limit.',
+			),
+			'JAdditionalInlineCSSSizeLimit' => array(
+				'title'       => 'Inline CSS Size Limit',
+				'description' => 'Maximum CSS size to render inline in KB. CSS larger than this limit is served as a file. Use 0 for no limit.',
+			),
 			'JAdditionalCursor'      => array(
 				'title'       => 'Custom Cursor',
 				'description' => 'Enable the Custom Cursor feature. To turn it off, simply disable this option.',
+			),
+			'JConvertSvg'           => array(
+				'title'       => 'Convert icon to SVG',
+				'description' => 'Convert icon to SVG format for better performance',
 			),
 		);
 

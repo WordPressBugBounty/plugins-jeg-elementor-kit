@@ -113,52 +113,66 @@ class Feature_List_Option extends Option_Abstract {
 			'title'       => esc_html__( 'Feature List', 'jeg-elementor-kit' ),
 			'segment'     => 'segment_setting',
 			'title_field' => '<i class="{{ sg_setting_list_icon.value }}" aria-hidden="true"></i> {{ sg_setting_list_title }}',
-			'fields'      => array(
-				'sg_setting_list_icon_type'              => array(
-					'type'    => 'radio',
-					'title'   => esc_html__( 'Icon Type', 'jeg-elementor-kit' ),
-					'segment' => 'sg_setting_list',
-					'default' => 'icon',
-					'options' => array(
-						'icon'  => array(
-							'title' => esc_html__( 'Icon', 'jeg-elementor-kit' ),
-							'icon'  => 'fas fa-icons',
+			'fields'      => array_merge(
+				array(
+					'sg_setting_list_icon_type'  => array(
+						'type'    => 'radio',
+						'title'   => esc_html__( 'Icon Type', 'jeg-elementor-kit' ),
+						'segment' => 'sg_setting_list',
+						'default' => 'icon',
+						'options' => array(
+							'icon'  => array(
+								'title' => esc_html__( 'Icon', 'jeg-elementor-kit' ),
+								'icon'  => 'fas fa-icons',
+							),
+							'image' => array(
+								'title' => esc_html__( 'Image', 'jeg-elementor-kit' ),
+								'icon'  => 'fas fa-image',
+							),
 						),
-						'image' => array(
-							'title' => esc_html__( 'Image', 'jeg-elementor-kit' ),
-							'icon'  => 'fas fa-image',
+					),
+					'sg_setting_list_image'      => array(
+						'type'       => 'image',
+						'segment'    => 'sg_setting_list',
+						'title'      => esc_html__( 'Image', 'jeg-elementor-kit' ),
+						'default'    => array(
+							'url' => \Elementor\Utils::get_placeholder_image_src(),
+						),
+						'dependency' => array(
+							array(
+								'field'    => 'sg_setting_list_icon_type',
+								'operator' => '==',
+								'value'    => 'image',
+							),
+						),
+					),
+					'sg_setting_list_image_size' => array(
+						'type'       => 'imagesize',
+						'title'      => esc_html__( 'Image Size', 'jeg-elementor-kit' ),
+						'segment'    => 'sg_setting_list',
+						'default'    => 'thumbnail',
+						'dependency' => array(
+							array(
+								'field'    => 'sg_setting_list_icon_type',
+								'operator' => '==',
+								'value'    => 'image',
+							),
 						),
 					),
 				),
-				'sg_setting_list_image'                  => array(
-					'type'       => 'image',
-					'segment'    => 'sg_setting_list',
-					'title'      => esc_html__( 'Image', 'jeg-elementor-kit' ),
-					'default'    => array(
-						'url' => \Elementor\Utils::get_placeholder_image_src(),
-					),
-					'dependency' => array(
+				$this->get_image_attribute_fields(
+					'sg_setting_list_image',
+					'sg_setting_list',
+					array(
 						array(
 							'field'    => 'sg_setting_list_icon_type',
 							'operator' => '==',
 							'value'    => 'image',
 						),
-					),
+					)
 				),
-				'sg_setting_list_image_size'             => array(
-					'type'       => 'imagesize',
-					'title'      => esc_html__( 'Image Size', 'jeg-elementor-kit' ),
-					'segment'    => 'sg_setting_list',
-					'default'    => 'thumbnail',
-					'dependency' => array(
-						array(
-							'field'    => 'sg_setting_list_icon_type',
-							'operator' => '==',
-							'value'    => 'image',
-						),
-					),
-				),
-				'sg_setting_list_icon'                   => array(
+				array(
+					'sg_setting_list_icon'                   => array(
 					'type'       => 'iconpicker',
 					'title'      => esc_html__( 'Icon', 'jeg-elementor-kit' ),
 					'default'    => array(
@@ -213,7 +227,7 @@ class Feature_List_Option extends Option_Abstract {
 					'selectors'  => array(
 						'custom' => array(
 							'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item{{CURRENT_ITEM}} .feature-list-icon i'   => 'color: {{VALUE}};',
-							'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item{{CURRENT_ITEM}} .feature-list-icon svg' => 'fill: {{VALUE}};',
+							'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item{{CURRENT_ITEM}} .feature-list-icon svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 						),
 					),
 					'dependency' => array(
@@ -270,7 +284,7 @@ class Feature_List_Option extends Option_Abstract {
 					'selectors'  => array(
 						'custom' => array(
 							'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item{{CURRENT_ITEM}} .feature-list-icon:hover i'   => 'color: {{VALUE}};',
-							'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item{{CURRENT_ITEM}} .feature-list-icon:hover svg' => 'fill: {{VALUE}};',
+							'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item{{CURRENT_ITEM}} .feature-list-icon:hover svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 						),
 					),
 					'dependency' => array(
@@ -309,11 +323,12 @@ class Feature_List_Option extends Option_Abstract {
 					'segment' => 'sg_setting_list',
 					'default' => esc_html__( 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard dummy text ever since the 1500s.', 'jeg-elementor-kit' ),
 				),
-				'sg_setting_list_link'                   => array(
-					'type'    => 'link',
-					'title'   => esc_html__( 'Link', 'jeg-elementor-kit' ),
-					'segment' => 'sg_setting_list',
-				),
+					'sg_setting_list_link'                   => array(
+						'type'    => 'link',
+						'title'   => esc_html__( 'Link', 'jeg-elementor-kit' ),
+						'segment' => 'sg_setting_list',
+					),
+				)
 			),
 			'default'     => array(
 				array(
@@ -619,7 +634,7 @@ class Feature_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item .feature-list-icon i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item .feature-list-icon svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item .feature-list-icon svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -680,7 +695,7 @@ class Feature_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item .feature-list-icon:hover i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item .feature-list-icon:hover svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-feature-list .feature-list-items .feature-list-item .feature-list-icon:hover svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

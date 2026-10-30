@@ -129,7 +129,7 @@ class Gallery_View extends View_Abstract {
 					'custom_attributes' => $this->attribute['sg_setting_link_media_attribute'],
 				);
 
-				$image = $this->render_image_element( $list['sg_gallery_list_image'], $image_size, null, null, $item_title );
+				$image = $this->render_widget_image_element( $list['sg_gallery_list_image'], $image_size, 'sg_gallery_list_image', $list, null, null, $item_title );
 
 				if ( 'card' === $layout_type ) {
 					if ( $enable_video ) {

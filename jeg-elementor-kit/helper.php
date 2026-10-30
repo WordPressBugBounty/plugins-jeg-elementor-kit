@@ -136,18 +136,31 @@ if ( ! function_exists( 'essential_import_menu' ) ) {
 	 *
 	 * @return int
 	 */
-	function essential_import_menu( $menu_title, $menu_items, $demo ) {
-		$menu_exists = wp_create_nav_menu( $menu_title . ' ' . ucwords( $demo ) );
+	function essential_import_menu( $menu_title, $menu_items, $demo, $shop = null, $existing_menu = 0 ) {
+		$menu_exists = $existing_menu ? $existing_menu : wp_create_nav_menu( $menu_title . ' ' . ucwords( $demo ) );
 		$menu_temp   = array();
+		$menu_ids    = array();
+		$parents     = array();
 		$import_data = get_option( essential_import_demo_key( $demo ), array() );
 
 		foreach ( $menu_items as $menu_item ) {
-			switch ( $menu_item['object'] ) {
+			$new_menu = 0;
+			if ( null !== $shop && isset( $menu_item['jkit_shop_reference'] ) ) {
+				$url = \Jeg\Elementor_Kit\Admin\Shop_Import::link_url( $shop['url'], $menu_item['jkit_shop_reference_suffix'] ?? '' );
+				$custom = '' !== ( $menu_item['jkit_shop_reference_suffix'] ?? '' );
+				$new_menu = wp_update_nav_menu_item( $menu_exists, 0, array(
+					'menu-item-object-id' => $custom ? 0 : $shop['id'],
+					'menu-item-object' => $custom ? 'custom' : 'page',
+					'menu-item-type' => $custom ? 'custom' : 'post_type',
+					'menu-item-title' => $menu_item['title'], 'menu-item-url' => $url,
+					'menu-item-status' => 'publish', 'menu-item-parent-id' => 0,
+				) );
+			} else switch ( $menu_item['object'] ) {
 				case 'page':
 				case 'post':
 				case 'product':
 					if ( isset( $import_data['page'] ) ) {
-						$id = array_search( $menu_item['slug'], $import_data['page'] );
+						$id = null !== $shop ? ( $shop['posts'][ $menu_item['object'] ][ $menu_item['slug'] ] ?? null ) : array_search( $menu_item['slug'], $import_data['page'] );
 
 						if ( $id ) {
 							$menu_item_data = array(
@@ -156,12 +169,12 @@ if ( ! function_exists( 'essential_import_menu' ) ) {
 								'menu-item-type'      => $menu_item['type'],
 								'menu-item-title'     => $menu_item['title'],
 								'menu-item-status'    => 'publish',
-								'menu-item-parent-id' => isset( $menu_item['parent'] ) && isset( $menu_temp[ $menu_item['parent'] ] ) ? $menu_temp[ $menu_item['parent'] ] : '',
+								'menu-item-parent-id' => ! isset( $menu_item['parent_id'] ) && isset( $menu_item['parent'] ) && isset( $menu_temp[ $menu_item['parent'] ] ) ? $menu_temp[ $menu_item['parent'] ] : '',
 							);
 
 							$new_menu = wp_update_nav_menu_item( $menu_exists, 0, $menu_item_data );
 
-							if ( $new_menu ) {
+							if ( $new_menu && ! is_wp_error( $new_menu ) && ! isset( $menu_temp[ $menu_item['slug'] ] ) ) {
 								$menu_temp[ $menu_item['slug'] ] = $new_menu;
 							}
 						}
@@ -178,19 +191,19 @@ if ( ! function_exists( 'essential_import_menu' ) ) {
 							'menu-item-type'      => $menu_item['type'],
 							'menu-item-title'     => $menu_item['title'],
 							'menu-item-status'    => 'publish',
-							'menu-item-parent-id' => isset( $menu_item['parent'] ) && isset( $menu_temp[ $menu_item['parent'] ] ) ? $menu_temp[ $menu_item['parent'] ] : '',
+							'menu-item-parent-id' => ! isset( $menu_item['parent_id'] ) && isset( $menu_item['parent'] ) && isset( $menu_temp[ $menu_item['parent'] ] ) ? $menu_temp[ $menu_item['parent'] ] : '',
 						);
 
 						$new_menu = wp_update_nav_menu_item( $menu_exists, 0, $menu_item_data );
 
-						if ( $new_menu ) {
+						if ( $new_menu && ! is_wp_error( $new_menu ) && ! isset( $menu_temp[ $menu_item['slug'] ] ) ) {
 							$menu_temp[ $menu_item['slug'] ] = $new_menu;
 						}
 					}
 					break;
 
 				case 'custom':
-					if ( strpos( $menu_item['url'], '/shop' ) !== false ) {
+					if ( null === $shop && strpos( $menu_item['url'], '/shop' ) !== false ) {
 						$menu_item['url'] = home_url() . '/shop';
 					}
 
@@ -201,15 +214,28 @@ if ( ! function_exists( 'essential_import_menu' ) ) {
 						'menu-item-title'     => $menu_item['title'],
 						'menu-item-url'       => $menu_item['url'],
 						'menu-item-status'    => 'publish',
-						'menu-item-parent-id' => isset( $menu_item['parent'] ) && isset( $menu_temp[ $menu_item['parent'] ] ) ? $menu_temp[ $menu_item['parent'] ] : '',
+						'menu-item-parent-id' => ! isset( $menu_item['parent_id'] ) && isset( $menu_item['parent'] ) && isset( $menu_temp[ $menu_item['parent'] ] ) ? $menu_temp[ $menu_item['parent'] ] : '',
 					);
 
 					$new_menu = wp_update_nav_menu_item( $menu_exists, 0, $menu_item_data );
 
-					if ( $new_menu ) {
+					if ( $new_menu && ! is_wp_error( $new_menu ) && ! isset( $menu_temp[ $menu_item['slug'] ] ) ) {
 						$menu_temp[ $menu_item['slug'] ] = $new_menu;
 					}
 					break;
+			}
+
+			if ( null !== $shop ) {
+				if ( ! $new_menu || is_wp_error( $new_menu ) ) { throw new \RuntimeException( 'A Shop package menu item could not be mapped or created. Include its referenced content and retry.' ); }
+				update_post_meta( $new_menu, 'jkit_shop_package', $shop['package'] );
+				if ( get_post_meta( $new_menu, 'jkit_shop_package', true ) !== $shop['package'] ) { throw new \RuntimeException( 'Shop menu item ownership could not be saved.' ); }
+			}
+
+			if ( $new_menu && ! is_wp_error( $new_menu ) && isset( $menu_item['item_id'] ) ) {
+				$menu_ids[ $menu_item['item_id'] ] = $new_menu;
+				if ( ! empty( $menu_item['parent_id'] ) ) {
+					$parents[ $new_menu ] = $menu_item['parent_id'];
+				}
 			}
 
 			if ( isset( $menu_item['mega'] ) ) {
@@ -225,6 +251,17 @@ if ( ! function_exists( 'essential_import_menu' ) ) {
 				if ( $query->have_posts() ) {
 					update_post_meta( $new_menu, 'menu_item_jkit_mega_menu', array( 'jkit_mega_menu' => $query->posts[0]->ID ) );
 				}
+			}
+		}
+
+		// Resolve unique source menu-item IDs after all items exist, including
+		// parents that appear later in the export. Legacy ZIPs retain the first
+		// occurrence of each slug so a child cannot replace its own parent.
+		foreach ( $parents as $item_id => $parent_id ) {
+			if ( null !== $shop && ( ! isset( $menu_ids[ $parent_id ] ) || $item_id === $menu_ids[ $parent_id ] ) ) { throw new \RuntimeException( 'A Shop package menu parent could not be mapped.' ); }
+			if ( isset( $menu_ids[ $parent_id ] ) && $item_id !== $menu_ids[ $parent_id ] ) {
+				update_post_meta( $item_id, '_menu_item_menu_item_parent', $menu_ids[ $parent_id ] );
+				if ( null !== $shop && (int) get_post_meta( $item_id, '_menu_item_menu_item_parent', true ) !== $menu_ids[ $parent_id ] ) { throw new \RuntimeException( 'Shop menu hierarchy could not be saved.' ); }
 			}
 		}
 
@@ -1022,6 +1059,13 @@ if ( ! function_exists( 'jkit_allowed_html' ) ) {
 				'xmlns'               => true,
 				'viewbox'             => true,
 				'preserveaspectratio' => true,
+			)
+		);
+
+		$allowedtags['g'] = array_merge(
+			isset( $allowedtags['g'] ) ? $allowedtags['g'] : array(),
+			array(
+				'transform' => true,
 			)
 		);
 

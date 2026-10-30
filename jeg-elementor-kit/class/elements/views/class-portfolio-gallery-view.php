@@ -23,14 +23,15 @@ class Portfolio_Gallery_View extends View_Abstract {
 		$row     = '';
 		$gallery = '';
 
-		$html_tag    = \Elementor\Utils::validate_html_tag( $this->attribute['sg_setting_title_tag'] );
-		$behavior    = esc_attr( $this->attribute['sg_setting_behavior'] );
-		$image_size  = esc_attr( $this->attribute['sg_gallery_image_size_imagesize_size'] );
-		$more_enable = 'yes' === $this->attribute['sg_setting_more_enable'];
+		$html_tag      = \Elementor\Utils::validate_html_tag( $this->attribute['sg_setting_title_tag'] );
+		$behavior      = esc_attr( $this->attribute['sg_setting_behavior'] );
+		$image_size    = esc_attr( $this->attribute['sg_gallery_image_size_imagesize_size'] );
+		$image_loading = isset( $this->attribute['sg_gallery_image_loading'] ) ? $this->attribute['sg_gallery_image_loading'] : 'normal';
+		$more_enable   = 'yes' === $this->attribute['sg_setting_more_enable'];
 
 		foreach ( $this->attribute['sg_gallery_list'] as $key => $item ) {
 			$row     = $row . $this->render_row_item( $key, $item, $html_tag, $more_enable );
-			$gallery = $gallery . $this->render_gallery_item( $key, $item, $image_size );
+			$gallery = $gallery . $this->render_gallery_item( $key, $item, $image_size, $image_loading );
 		}
 
 		$output =
@@ -89,15 +90,22 @@ class Portfolio_Gallery_View extends View_Abstract {
 	 *
 	 * @param string $key Key.
 	 * @param array  $item Image option.
-	 * @param string $image_size Image size option.
+	 * @param string $image_size    Image size option.
+	 * @param string $image_loading Image loading option.
 	 *
 	 * @return mixed
 	 */
-	public function render_gallery_item( $key, $item, $image_size ) {
+	public function render_gallery_item( $key, $item, $image_size, $image_loading = 'normal' ) {
 		$current_item     = 0 === $key || 'yes' === $item['sg_gallery_list_current'] ? 'current-item' : '';
 		$image_attachment = ! empty( $item['sg_gallery_list_image']['id'] ) ? wp_get_attachment_image_src( $item['sg_gallery_list_image']['id'], $image_size ) : '';
 		$image_src        = ! empty( $image_attachment[0] ) ? $image_attachment[0] : $item['sg_gallery_list_image']['url'];
-		$output           = '<div id="portfolio-gallery-tab-' . $key . '" class="image-item ' . $current_item . '" data-background="' . esc_attr( $image_src ) . '" style="background-image:url(' . esc_url( $image_src ) . ');"></div>';
+
+		if ( 'lazy' === $image_loading ) {
+			$lazy_class = 0 === $key ? ' jkit-background-lazy' : '';
+			$output     = '<div id="portfolio-gallery-tab-' . $key . '" class="image-item ' . $current_item . $lazy_class . '" data-background="' . esc_attr( $image_src ) . '"></div>';
+		} else {
+			$output = '<div id="portfolio-gallery-tab-' . $key . '" class="image-item ' . $current_item . '" data-background="' . esc_attr( $image_src ) . '" style="background-image:url(' . esc_url( $image_src ) . ');"></div>';
+		}
 
 		return $output;
 	}

@@ -24,7 +24,7 @@ class Team_View extends View_Abstract {
 		$overlay_style         = 'overlay' === $style ? 'overlay-' . esc_attr( $this->attribute['sg_member_overlay_style'] ) : '';
 		$border_bottom         = $this->render_border_bottom();
 		$image_size            = $this->attribute['sg_member_image_size_imagesize_size'];
-		$image                 = $this->render_image_element( $this->attribute['sg_member_image'], $image_size, null, null, esc_attr( $this->attribute['sg_member_name'] ) );
+		$image                 = $this->render_widget_image_element( $this->attribute['sg_member_image'], $image_size, 'sg_member_image', null, null, null, esc_attr( $this->attribute['sg_member_name'] ) );
 		$image                 = 'yes' === $this->attribute['st_image_overlay_enable'] && ( 'default' === $style || 'hover-social' === $style || 'title-horizontal' === $style ) ? $image . '<div class="image-hover-bg"></div>' : $image;
 		$hover_animation       = ! empty( $this->attribute['st_content_hover_animation'] ) ? 'elementor-animation-' . esc_attr( $this->attribute['st_content_hover_animation'] ) : '';
 		$image_hover_animation = ! empty( $this->attribute['st_image_hover_animation'] ) ? 'elementor-animation-' . esc_attr( $this->attribute['st_image_hover_animation'] ) : '';
@@ -124,7 +124,7 @@ class Team_View extends View_Abstract {
 
 		if ( 'yes' === $this->attribute['sg_popup_show'] ) {
 			$image_size  = $this->attribute['sg_member_image_size_imagesize_size'];
-			$image       = $this->render_image_element( $this->attribute['sg_member_image'], $image_size, null, null, esc_attr( $this->attribute['sg_member_name'] ) );
+			$image       = $this->render_widget_image_element( $this->attribute['sg_member_image'], $image_size, 'sg_member_image', null, null, null, esc_attr( $this->attribute['sg_member_name'] ) );
 			$has_img     = ! empty( $image ) ? 'has-img' : '';
 			$phone       = ! empty( $this->attribute['sg_popup_phone'] ) ? '<li><strong>' . esc_html__( 'Phone', 'jeg-elementor-kit' ) . ':</strong><a href="tel:' . preg_replace( '/[^0-9\-\_\+]*/', '', $this->attribute['sg_popup_phone'] ) . '"> ' . esc_attr( $this->attribute['sg_popup_phone'] ) . '</a></li>' : '';
 			$email       = ! empty( $this->attribute['sg_popup_email'] ) ? '<li><strong>' . esc_html__( 'Email', 'jeg-elementor-kit' ) . ':</strong><a href="mailto:' . esc_attr( $this->attribute['sg_popup_email'] ) . '"> ' . esc_attr( $this->attribute['sg_popup_email'] ) . '</a></li>' : '';

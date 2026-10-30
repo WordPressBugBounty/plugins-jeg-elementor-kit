@@ -78,9 +78,14 @@ foreach ( $json_settings as $key_settings => $settings_value ) {
 				if ( isset( $settings_value[ $state . 'background_background' ] ) && 'gradient' === $settings_value[ $state . 'background_background' ] ) {
 					$gradient_type = isset( $settings_value[ $state . 'background_gradient_type' ] ) ? $settings_value[ $state . 'background_gradient_type' ] : 'linear';
 					$color_a       = isset( $settings_value[ $state . 'background_color' ] ) ? $settings_value[ $state . 'background_color' ] . ' ' : '';
-					$color_a_stop  = $settings_value[ $state . 'background_color_stop' ]['size'] . $settings_value[ $state . 'background_color_stop' ]['unit'] . ', ';
+					// Elementor may omit gradient stops when their default values are used.
+					$color_a_size  = $settings_value[ $state . 'background_color_stop' ]['size'] ?? 0;
+					$color_a_unit  = $settings_value[ $state . 'background_color_stop' ]['unit'] ?? '%';
+					$color_a_stop  = $color_a_size . $color_a_unit . ', ';
 					$color_b       = $settings_value[ $state . 'background_color_b' ] . ' ';
-					$color_b_stop  = $settings_value[ $state . 'background_color_b_stop' ]['size'] . $settings_value[ $state . 'background_color_b_stop' ]['unit'];
+					$color_b_size  = $settings_value[ $state . 'background_color_b_stop' ]['size'] ?? 100;
+					$color_b_unit  = $settings_value[ $state . 'background_color_b_stop' ]['unit'] ?? '%';
+					$color_b_stop  = $color_b_size . $color_b_unit;
 
 					if ( 'radial' === $gradient_type ) {
 						// position.

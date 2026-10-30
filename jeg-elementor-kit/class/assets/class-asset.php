@@ -10,6 +10,9 @@
 namespace Jeg\Elementor_Kit\Assets;
 
 use Jeg\Elementor_Kit\Integrations\Freemius;
+use Jeg\Elementor_Kit\Options\Settings;
+use Jeg\Elementor_Kit\Style\CSS;
+use Jeg\Util\Style_Loader;
 
 /**
  * Class Asset
@@ -55,6 +58,8 @@ class Asset {
 	 * Setup Classes
 	 */
 	private function setup_init() {
+		Background_Image_Optimizer::instance();
+		Markup_Compatibility::instance();
 	}
 
 	/**
@@ -77,6 +82,8 @@ class Asset {
 	 */
 	private function setup_hook() {
 		add_filter( 'wp_handle_upload', array( $this, 'svg_upload_handler' ) );
+		add_filter( 'jeg_inline_css_enabled', array( $this, 'inline_css_enabled' ), 10, 3 );
+		add_filter( 'jeg_inline_css_size_limit', array( $this, 'inline_css_size_limit' ), 10, 3 );
 
 		add_action( 'admin_init', array( $this, 'remove_form_control' ), 99 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'load_admin_assets' ), 98 );
@@ -151,6 +158,7 @@ class Asset {
 	 * Load editor assets
 	 */
 	public function load_editor_assets() {
+		wp_enqueue_style( 'jkit-icons', JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/jkiticon.css', array(), JEG_ELEMENTOR_KIT_VERSION );
 		wp_enqueue_style( 'tippy', JEG_ELEMENTOR_KIT_URL . '/assets/js/tippy/tippy.css', array(), '6.3.7' );
 		wp_enqueue_style( 'jkit-elements-editor', JEG_ELEMENTOR_KIT_URL . '/assets/css/admin/editor.css', array(), JEG_ELEMENTOR_KIT_VERSION );
 	}
@@ -193,12 +201,18 @@ class Asset {
 	 * Load frontend assets
 	 */
 	public function load_frontend_assets() {
-		wp_register_style( 'sweetalert2', JEG_ELEMENTOR_KIT_URL . '/assets/js/sweetalert2/sweetalert2.min.css', array(), '11.6.16' );
-		wp_register_style( 'tiny-slider', JEG_ELEMENTOR_KIT_URL . '/assets/js/tiny-slider/tiny-slider.css', array(), '2.9.3' );
-		wp_register_style( 'jkit-icons', JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/jkiticon.css', array(), JEG_ELEMENTOR_KIT_VERSION );
-		wp_enqueue_style( 'jkit-elements-main', JEG_ELEMENTOR_KIT_URL . '/assets/css/elements/main.css', array(), JEG_ELEMENTOR_KIT_VERSION );
-		if ( $this->is_elementor_preview_mode() ) {
-			wp_enqueue_style( 'jkit-icons' );
+		Style_Loader::register_style( 'sweetalert2', JEG_ELEMENTOR_KIT_DIR . 'assets/js/sweetalert2/sweetalert2.min.css', JEG_ELEMENTOR_KIT_URL . '/assets/js/sweetalert2/sweetalert2.min.css', array(), '11.6.16', 'all', 'asset', JEG_ELEMENTOR_KIT_URL . '/assets/js/sweetalert2/' );
+		Style_Loader::register_style( 'tiny-slider', JEG_ELEMENTOR_KIT_DIR . 'assets/js/tiny-slider/tiny-slider.css', JEG_ELEMENTOR_KIT_URL . '/assets/js/tiny-slider/tiny-slider.css', array(), '2.9.3', 'all', 'asset', JEG_ELEMENTOR_KIT_URL . '/assets/js/tiny-slider/' );
+		if ( $this->should_enqueue_font_icon_styles() ) {
+			Style_Loader::register_style( 'jkit-icons', JEG_ELEMENTOR_KIT_DIR . 'assets/fonts/jkiticon/jkiticon.css', JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/jkiticon.css', array(), JEG_ELEMENTOR_KIT_VERSION, 'all', 'asset', JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/' );
+		}
+		Style_Loader::enqueue_style( 'jkit-elements-main', JEG_ELEMENTOR_KIT_DIR . 'assets/css/elements/main.css', JEG_ELEMENTOR_KIT_URL . '/assets/css/elements/main.css', array(), JEG_ELEMENTOR_KIT_VERSION, 'all', 'asset', JEG_ELEMENTOR_KIT_URL . '/assets/css/elements/' );
+		$this->load_generated_global_style();
+		if ( $this->should_enqueue_font_icon_styles() ) {
+			$this->enqueue_font_icon_styles();
+		}
+		if ( $this->should_enqueue_font_awesome_icon_styles() ) {
+			$this->enqueue_font_awesome_icon_styles();
 		}
 
 		/** Banner Asset */
@@ -216,11 +230,175 @@ class Asset {
 	}
 
 	/**
+	 * Provide JKit inline CSS enabled setting to jeg-framework.
+	 *
+	 * @param bool   $enabled Current enabled value.
+	 * @param string $context CSS context.
+	 * @param string $handle  Style handle.
+	 *
+	 * @return bool
+	 */
+	public function inline_css_enabled( $enabled, $context, $handle ) {
+		if ( ! $this->is_inline_css_handle_allowed( $handle ) ) {
+			return $enabled;
+		}
+
+		return Inline_CSS_Policy::is_enabled( $context );
+	}
+
+	/**
+	 * Provide JKit inline CSS size limit to jeg-framework.
+	 *
+	 * @param int    $limit   Current size limit in KB.
+	 * @param string $context CSS context.
+	 * @param string $handle  Style handle.
+	 *
+	 * @return int
+	 */
+	public function inline_css_size_limit( $limit, $context, $handle ) {
+		if ( ! $this->is_inline_css_handle_allowed( $handle ) ) {
+			return $limit;
+		}
+
+		return Inline_CSS_Policy::get_size_limit_kb();
+	}
+
+	/**
+	 * Check whether JKit should provide inline CSS policy for a framework style handle.
+	 *
+	 * @param string $handle Style handle.
+	 *
+	 * @return bool
+	 */
+	private function is_inline_css_handle_allowed( $handle ) {
+		$handles = array(
+			'jkit-elements-main',
+			'jkit-icons',
+			'sweetalert2',
+			'tiny-slider',
+			'jeg-dynamic-style',
+			'jeg-kit-pro-elementor-widgets',
+			'jeg-kit-pro-templates',
+			'jkit-pro-templates',
+			'jkit-pro-background-motion-effect',
+		);
+
+		return in_array( $handle, apply_filters( 'jkit_inline_css_handles', $handles ), true );
+	}
+
+	/**
+	 * Load generated global CSS.
+	 *
+	 * @return void
+	 */
+	private function load_generated_global_style() {
+		$settings = Settings::current_settings();
+		$name     = CSS::get_css_file_name( 'global' );
+		$file     = CSS::get_file_info( $name, 'path' );
+
+		if ( Inline_CSS_Policy::is_enabled( 'global', $settings ) ) {
+			$css     = new CSS( $settings, false );
+			$content = $css->get_css( 'global' );
+
+			if ( '' === trim( $content ) ) {
+				return;
+			}
+
+			if ( Inline_CSS_Policy::can_inline( $content, 'global', $settings ) ) {
+				wp_register_style( 'jkit-elements-global', false, array( 'jkit-elements-main' ), JEG_ELEMENTOR_KIT_VERSION );
+				wp_enqueue_style( 'jkit-elements-global' );
+				wp_add_inline_style( 'jkit-elements-global', $content );
+
+				return;
+			}
+
+			$css->combine_css();
+		} elseif ( ! file_exists( $file ) ) {
+			new CSS( $settings );
+		}
+
+		if ( file_exists( $file ) ) {
+			wp_enqueue_style(
+				'jkit-elements-global',
+				CSS::get_file_info( $name, 'url' ),
+				array( 'jkit-elements-main' ),
+				JEG_ELEMENTOR_KIT_VERSION
+			);
+		}
+	}
+
+	/**
+	* Check whether the JKit icon font stylesheet should be enqueued.
+	*
+	* @return bool
+	*/
+	private function should_enqueue_font_icon_styles() {
+		if ( is_admin() || $this->is_elementor_preview_mode() ) {
+			return true;
+		}
+
+		if ( ! function_exists( 'jkit_should_convert_icon_svg' ) ) {
+			return true;
+		}
+
+		return ! jkit_should_convert_icon_svg();
+	}
+
+	/**
+	 * Check whether Font Awesome styles should be enqueued.
+	 *
+	 * @return bool
+	 */
+	private function should_enqueue_font_awesome_icon_styles() {
+		if ( is_admin() || $this->is_elementor_preview_mode() ) {
+			return true;
+		}
+
+		if ( ! function_exists( 'jkit_should_convert_icon_svg' ) ) {
+			return true;
+		}
+
+		return ! jkit_should_convert_icon_svg() || (
+			function_exists( 'jkit_should_delegate_font_awesome_icon_rendering' ) && jkit_should_delegate_font_awesome_icon_rendering()
+		);
+	}
+
+	/**
+	 * Enqueue the JKit icon font stylesheet used as the non-SVG fallback.
+	 *
+	 * @return void
+	 */
+	private function enqueue_font_icon_styles() {
+		wp_enqueue_style( 'jkit-icons' );
+	}
+
+	/**
+	 * Enqueue registered Font Awesome styles when Elementor renders them.
+	 *
+	 * @return void
+	 */
+	private function enqueue_font_awesome_icon_styles() {
+
+		$font_awesome_handles = array(
+			'elementor-icons-fa-solid',
+			'elementor-icons-fa-regular',
+			'elementor-icons-fa-brands',
+		);
+
+		foreach ( $font_awesome_handles as $handle ) {
+			if ( wp_style_is( $handle, 'registered' ) ) {
+				wp_enqueue_style( $handle );
+			}
+		}
+	}
+
+	/**
 	 * Load Admin Styles
 	 * 
 	 * @return void
 	 */
 	public function load_admin_assets() {
+		wp_enqueue_style( 'jkit-icons', JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/jkiticon.css', array(), JEG_ELEMENTOR_KIT_VERSION );
 		wp_enqueue_style( 'jkit-admin', JEG_ELEMENTOR_KIT_URL . '/assets/css/admin/admin.css', array(), JEG_ELEMENTOR_KIT_VERSION );
 		wp_enqueue_script( 'jkit-admin', JEG_ELEMENTOR_KIT_URL . '/assets/js/admin/admin.js', array( 'lodash', 'react', 'react-dom', 'regenerator-runtime', 'wp-api-fetch', 'wp-data', 'wp-hooks', 'wp-i18n', 'wp-notices' ), JEG_ELEMENTOR_KIT_VERSION, true );
 
@@ -239,32 +417,106 @@ class Asset {
 		wp_register_script( 'chartjs', JEG_ELEMENTOR_KIT_URL . '/assets/js/chartjs/chart.min.js', null, '3.9.1', true );
 		wp_register_script( 'goodshare', JEG_ELEMENTOR_KIT_URL . '/assets/js/goodshare/goodshare.min.js', null, '6.1.5', true );
 
-		wp_register_script( 'jkit-element-navmenu', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/nav-menu.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-funfact', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/fun-fact.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-progressbar', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/progress-bar.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-clientlogo', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/client-logo.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-testimonials', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/testimonials.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-accordion', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/accordion.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-gallery', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/gallery.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-team', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/team.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-piechart', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/pie-chart.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-portfoliogallery', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/portfolio-gallery.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-animatedtext', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/animated-text.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-countdown', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/countdown.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-videobutton', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/video-button.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-mailchimp', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/mailchimp.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-offcanvas', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/off-canvas.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-tabs', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/tabs.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
-		wp_register_script( 'jkit-element-search', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/search.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
+		// A virtual dependency makes this helper available before each widget script,
+		// including when an optimizer delays external scripts in a separate stage.
+		wp_register_script( 'jkit-elementor-ready', false, array( 'jquery' ), JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_add_inline_script( 'jkit-elementor-ready', <<<'JS'
+(function (window) {
+    if (window.jkitElementorReady) {
+        return;
+    }
 
-		wp_register_script( 'jkit-element-product-carousel', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/product-carousel.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
+    var registrations = {};
 
-		wp_register_script( 'jkit-sticky-element', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/sticky-element.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
+    window.jkitElementorReady = {
+        register: function (handle, Handler, actions) {
+            if (registrations[handle]) {
+                return;
+            }
+
+            // jQuery may itself be delayed when this inline helper first runs.
+            var $ = window.jQuery;
+            registrations[handle] = true;
+            var initialized = new WeakSet();
+
+            function ready($element) {
+                var element = $element && $element[0];
+                if (!element || initialized.has(element)) {
+                    return;
+                }
+
+                // A new DOM node on an Elementor rerender gets a new handler.
+                // Mark only after construction succeeds so a later ready can retry.
+                window.elementorFrontend.elementsHandler.addHandler(Handler, { $element: $element });
+                initialized.add(element);
+            }
+
+            function attach() {
+                if (!window.elementorFrontend || !window.elementorFrontend.hooks || !window.elementorFrontend.elementsHandler) {
+                    return false;
+                }
+
+                actions.forEach(function (action) {
+                    window.elementorFrontend.hooks.addAction(action, ready);
+                });
+
+                return true;
+            }
+
+            // Elementor creates hooks/elementsHandler immediately before it emits
+            // elementor/frontend/init, then performs its first ready scan.
+            if (!attach()) {
+                $(window).one('elementor/frontend/init', attach);
+                return;
+            }
+
+            // The init event has already passed. Replay only this handler for
+            // existing matching nodes, without dispatching other ready actions.
+            actions.forEach(function (action) {
+                var type = action.slice('frontend/element_ready/'.length);
+                var selector = type.indexOf('.') === -1
+                    ? '[data-element_type="' + type + '"]'
+                    : '[data-element_type="widget"][data-widget_type="' + type + '"]';
+
+                $(selector).each(function () {
+                    ready($(this));
+                });
+            });
+        }
+    };
+})(window);
+JS
+		);
+
+		$elementor_dependencies = array( 'elementor-frontend', 'jkit-elementor-ready' );
+
+		wp_register_script( 'jkit-element-navmenu', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/nav-menu.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-funfact', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/fun-fact.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-progressbar', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/progress-bar.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-clientlogo', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/client-logo.js', array_merge( $elementor_dependencies, array( 'tiny-slider' ) ), JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-testimonials', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/testimonials.js', array_merge( $elementor_dependencies, array( 'tiny-slider' ) ), JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-accordion', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/accordion.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-gallery', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/gallery.js', array_merge( $elementor_dependencies, array( 'imagesloaded', 'isotope' ) ), JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-team', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/team.js', array_merge( $elementor_dependencies, array( 'sweetalert2' ) ), JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-piechart', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/pie-chart.js', array_merge( $elementor_dependencies, array( 'chartjs' ) ), JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-portfoliogallery', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/portfolio-gallery.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-background-lazy', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/background-lazy.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-animatedtext', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/animated-text.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-countdown', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/countdown.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-videobutton', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/video-button.js', array_merge( $elementor_dependencies, array( 'sweetalert2' ) ), JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-mailchimp', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/mailchimp.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-offcanvas', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/off-canvas.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-tabs', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/tabs.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-search', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/search.js', array_merge( $elementor_dependencies, array( 'sweetalert2' ) ), JEG_ELEMENTOR_KIT_VERSION, true );
+
+		wp_register_script( 'jkit-element-product-carousel', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/product-carousel.js', array_merge( $elementor_dependencies, array( 'tiny-slider' ) ), JEG_ELEMENTOR_KIT_VERSION, true );
+
+		wp_register_script( 'jkit-sticky-element', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/sticky-element.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
 		if ( $this->is_elementor_preview_mode() ) {
 			wp_enqueue_script( 'jkit-sticky-element' );
 		}
 
-		wp_register_script( 'jkit-element-pagination', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/post-pagination.js', array( 'elementor-frontend' ), JEG_ELEMENTOR_KIT_VERSION, true );
+		wp_register_script( 'jkit-element-pagination', JEG_ELEMENTOR_KIT_URL . '/assets/js/elements/post-pagination.js', $elementor_dependencies, JEG_ELEMENTOR_KIT_VERSION, true );
 		wp_localize_script( 'jkit-element-pagination', 'jkit_element_pagination_option', $this->localize_script() );
 
 		wp_add_inline_script( 'elementor-frontend', $this->ajax_url() );
@@ -1260,6 +1512,14 @@ class Asset {
 			}
 		}
 
+		// Legacy galleries without a mobile column value use the base one-column layout.
+		// Explicit mobile values (including multi-column footer galleries) remain intact.
+		foreach ( $breakpoints as $breakpoint ) {
+			if ( 'mobile' === $breakpoint['key'] && empty( $settings['sg_setting_column_responsive_mobile']['size'] ) ) {
+				$css .= '@media (max-width: ' . strval( $breakpoint['value'] ) . 'px) {' . $selector . ' .gallery-items .gallery-item-wrap { width: 100%; float: left; } }';
+			}
+		}
+
 		$post_css->get_stylesheet()->add_raw_css( $css );
 	}
 
@@ -1303,15 +1563,14 @@ class Asset {
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-nav-identity-panel .jkit-nav-site-title { display: inline-block; } }';
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-nav-identity-panel .jkit-close-menu { display: block; } }';
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu { display: block; height: 100%; overflow-y: auto; } }';
-			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li.menu-item-has-children > a i { margin-left: auto; border: 1px solid var(--jkit-border-color); border-radius: 3px; padding: 4px 15px; } }';
-			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li.menu-item-has-children > a svg { margin-left: auto; border: 1px solid var(--jkit-border-color); border-radius: 3px; } }';
+			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li.menu-item-has-children > a i, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li.menu-item-has-children > a .jkit-icon-svg, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li.menu-item-has-children > a > svg, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li.has-mega-menu > a i, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li.has-mega-menu > a .jkit-icon-svg, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li.has-mega-menu > a > svg { margin-left: auto; border: 1px solid var(--jkit-border-color); border-radius: 3px; } }';
+			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li.menu-item-has-children > a i, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li.menu-item-has-children > a .jkit-icon-svg, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li.has-mega-menu > a i, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li.has-mega-menu > a .jkit-icon-svg { padding: 4px 15px; } }';
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li.menu-item-has-children .sub-menu { position: inherit; box-shadow: none; background: none; } }';
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li { display: block; width: 100%; position: inherit; } }';
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li .sub-menu { display: none; max-height: 2500px; opacity: 0; visibility: hidden; transition: max-height 5s ease-out; } }';
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li .sub-menu.dropdown-open { display: block; opacity: 1; visibility: visible; } }';
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li a { display: block; } }';
-			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li a i { float: right; } }';
-			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li a svg { float: right } }';
+			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu li a i, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li a .jkit-icon-svg, ' . $selector . ' .jkit-menu-wrapper .jkit-menu li a > svg { float: right; } }';
 			$css .= '@media (min-width: ' . strval( $breakpoint_value + 1 ) . 'px) {' . $selector . ' .jkit-menu-wrapper .jkit-menu-container { height: 100%; } }';
 
 			$css .= '@media (max-width: ' . $breakpoint_value . 'px) {.admin-bar ' . $selector . ' .jkit-menu-wrapper { top: 32px; } }';
@@ -1388,20 +1647,46 @@ class Asset {
 	 * @param array $icons Registered icons.
 	 */
 	public function register_icons( $icons ) {
+		$icon_url = $this->should_enqueue_font_icon_styles() ? JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/jkiticon.css' : '';
+
 		$icons['jkiticon'] = array(
-			'name'          => 'jkiticon',
-			'label'         => esc_html__( 'Jeg Kit - Icons', 'jeg-elementor-kit' ),
-			'url'           => JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/jkiticon.css',
-			'enqueue'       => array(),
-			'prefix'        => 'jki-',
-			'displayPrefix' => '',
-			'labelIcon'     => 'jki jki-jeg-kit-logo',
-			'ver'           => JEG_ELEMENTOR_KIT_VERSION,
-			'fetchJson'     => JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/jkiticon.js',
-			'native'        => true,
+			'name'            => 'jkiticon',
+			'label'           => esc_html__( 'Jeg Kit - Icons', 'jeg-elementor-kit' ),
+			'url'             => $icon_url,
+			'enqueue'         => array(),
+			'prefix'          => 'jki-',
+			'displayPrefix'   => '',
+			'labelIcon'       => 'jki jki-jeg-kit-logo',
+			'ver'             => JEG_ELEMENTOR_KIT_VERSION,
+			'fetchJson'       => JEG_ELEMENTOR_KIT_URL . '/assets/fonts/jkiticon/jkiticon.js',
+			'native'          => true,
+			'render_callback' => array( $this, 'render_jkit_icon' ),
 		);
 
 		return $icons;
+	}
+
+	/**
+	 * Render JKit icons as inline SVG for Elementor icon controls.
+	 *
+	 * @param array  $icon Icon data from Elementor.
+	 * @param array  $attributes HTML attributes.
+	 * @param string $tag Unused tag argument required by Elementor.
+	 *
+	 * @return string
+	 */
+	public function render_jkit_icon( $icon, $attributes = array(), $tag = 'i' ) {
+		unset( $tag );
+
+		if ( ! function_exists( 'jkit_render_icon_markup' ) || empty( $icon['value'] ) || ! is_string( $icon['value'] ) ) {
+			return '';
+		}
+
+		if ( false === strpos( $icon['value'], 'jki-' ) ) {
+			$icon['value'] = 'jki-' . $icon['value'];
+		}
+
+		return jkit_render_icon_markup( $icon['value'], $attributes, 'i' );
 	}
 
 	/**

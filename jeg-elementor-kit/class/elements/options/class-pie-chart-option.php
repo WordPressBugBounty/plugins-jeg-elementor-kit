@@ -215,6 +215,23 @@ class Pie_Chart_Option extends Option_Abstract {
 			),
 		);
 
+		$this->add_image_attribute_options(
+			'sg_content_icon_image',
+			'segment_content',
+			array(
+				array(
+					'field'    => 'sg_content_chart',
+					'operator' => '==',
+					'value'    => 'icon',
+				),
+				array(
+					'field'    => 'sg_content_icon_type',
+					'operator' => '==',
+					'value'    => 'image',
+				),
+			)
+		);
+
 		$this->options['sg_content_percentage'] = array(
 			'type'    => 'slider',
 			'title'   => esc_html__( 'Percentage', 'jeg-elementor-kit' ),
@@ -809,7 +826,7 @@ class Pie_Chart_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-pie-chart .pie-chart-content'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-pie-chart .pie-chart-content svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-pie-chart .pie-chart-content svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -864,7 +881,7 @@ class Pie_Chart_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-pie-chart .pie-chart-content i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-pie-chart .pie-chart-content svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-pie-chart .pie-chart-content svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 			'dependency' => array(

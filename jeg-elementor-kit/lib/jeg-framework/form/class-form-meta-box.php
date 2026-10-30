@@ -381,6 +381,31 @@ class Form_Meta_Box {
 	 * Enqueue Script
 	 */
 	public function enqueue_script() {
+		global $wp_meta_boxes;
+
+		$screen = get_current_screen();
+
+		if ( ! $screen || empty( $wp_meta_boxes[ $screen->id ] ) ) {
+			return;
+		}
+
+		// init() registers the configured post types/screens. Check this instance's
+		// actual callback, including boxes moved to another context or priority.
+		foreach ( $wp_meta_boxes[ $screen->id ] as $context ) {
+			foreach ( $context as $boxes ) {
+				$box_id = $this->meta_box_id . '_meta_box';
+				if ( isset( $boxes[ $box_id ]['callback'] ) && array( $this, 'meta_box' ) === $boxes[ $box_id ]['callback'] ) {
+					$this->enqueue_assets();
+					return;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Enqueue assets for a registered or directly rendered metabox.
+	 */
+	private function enqueue_assets() {
 		wp_enqueue_media();
 		wp_enqueue_script( 'jeg-form-meta-box-script', JEG_URL . '/assets/js/form/meta-box-container.js', array( 'jeg-form-builder-script' ), jeg_get_version(), true );
 	}
@@ -406,6 +431,11 @@ class Form_Meta_Box {
 	 * Render meta_box
 	 */
 	public function meta_box() {
+		// Custom admin pages may register/render their boxes after admin_enqueue_scripts.
+		if ( 'normal' === $this->type || 'tabbed' === $this->type ) {
+			$this->enqueue_assets();
+		}
+
 		if ( 'normal' === $this->type ) {
 			?>
 			<div class="meta_box-holder" id="<?php echo esc_html( $this->meta_box_id ); ?>"></div>

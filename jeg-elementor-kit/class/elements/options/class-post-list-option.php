@@ -254,11 +254,64 @@ class Post_List_Option extends Option_Abstract {
 			'segment' => 'segment_content',
 		);
 
+		$this->options['sg_content_background_image_loading'] = array(
+			'type'       => 'select',
+			'title'      => esc_html__( 'Image Loading', 'jeg-elementor-kit' ),
+			'segment'    => 'segment_content',
+			'default'    => 'normal',
+			'options'    => array(
+				'normal' => esc_html__( 'Normal Load', 'jeg-elementor-kit' ),
+				'lazy'   => esc_html__( 'Lazy Load', 'jeg-elementor-kit' ),
+			),
+			'dependency' => array(
+				array(
+					'field'    => 'sg_content_background_image_enable',
+					'operator' => '==',
+					'value'    => true,
+				),
+			),
+		);
+
+		$this->options['sg_content_background_image_fetchpriority'] = array(
+			'type'       => 'select',
+			'title'      => esc_html__( 'Fetch Priority', 'jeg-elementor-kit' ),
+			'segment'    => 'segment_content',
+			'default'    => 'auto',
+			'options'    => array(
+				'auto' => esc_html__( 'Auto', 'jeg-elementor-kit' ),
+				'high' => esc_html__( 'High', 'jeg-elementor-kit' ),
+			),
+			'dependency' => array(
+				array(
+					'field'    => 'sg_content_background_image_enable',
+					'operator' => '==',
+					'value'    => true,
+				),
+				array(
+					'field'    => 'sg_content_background_image_loading',
+					'operator' => '==',
+					'value'    => 'normal',
+				),
+			),
+		);
+
 		$this->options['sg_content_image_size'] = array(
 			'type'    => 'imagesize',
 			'title'   => esc_html__( 'Image Size', 'jeg-elementor-kit' ),
 			'segment' => 'segment_content',
 			'default' => 'large',
+		);
+
+		$this->add_image_attribute_options(
+			'sg_content_image',
+			'segment_content',
+			array(
+				array(
+					'field'    => 'sg_content_image_enable',
+					'operator' => '==',
+					'value'    => true,
+				),
+			)
 		);
 
 		$this->options['sg_content_icon_enable'] = array(
@@ -842,7 +895,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .meta-lists span i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .meta-lists span svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .meta-lists span svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -902,7 +955,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .meta-lists span'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .meta-lists span svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .meta-lists span svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -946,7 +999,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article:hover a .meta-lists span'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article:hover a .meta-lists span svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article:hover a .meta-lists span svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1084,7 +1137,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .icon-list i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .icon-list svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .icon-list svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1097,7 +1150,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article:hover a .icon-list i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article:hover a .icon-list svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article:hover a .icon-list svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1131,7 +1184,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .icon-list i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .icon-list svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist article a .icon-list svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -1255,7 +1308,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 			'dependency' => array(
@@ -1422,7 +1475,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button, {{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button button' => 'color: {{VALUE}}',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button svg'                                                                                                 => 'fill: {{VALUE}}',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button svg'                                                                                                 => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1480,7 +1533,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button:hover:not(.jkit-block-nextprev), {{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button:hover:not(.jkit-block-nextprev) button, {{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button.jkit-block-nextprev button:hover:not(.disabled)' => 'color: {{VALUE}}',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button:hover:not(.jkit-block-nextprev) svg'                                                                                                                                                                                                                                                                              => 'fill: {{VALUE}}',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button:hover:not(.jkit-block-nextprev) svg'                                                                                                                                                                                                                                                                              => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1561,7 +1614,7 @@ class Post_List_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button.jkit-block-nextprev .disabled'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button.jkit-block-nextprev .disabled svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-postlist .jkit-block-pagination .jkit-pagination-button.jkit-block-nextprev .disabled svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

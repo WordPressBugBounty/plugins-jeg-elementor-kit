@@ -39,7 +39,7 @@ class Product_Carousel_Elementor extends Elementor_Kit_Abstract {
 	 * @return array
 	 */
 	public function get_style_depends() {
-		return array( 'tiny-slider', 'elementor-icons-fa-solid' );
+		return array( 'tiny-slider' );
 	}
 
 	/**

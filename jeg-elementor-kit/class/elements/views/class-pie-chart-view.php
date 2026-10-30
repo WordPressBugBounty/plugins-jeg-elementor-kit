@@ -99,7 +99,7 @@ class Pie_Chart_View extends View_Abstract {
 				$content = $this->render_icon_element( $this->attribute['sg_content_icon_icon'] );
 			} elseif ( 'image' === $icon_type ) {
 				$image_size = $this->attribute['sg_content_image_size_imagesize_size'];
-				$content    = $this->render_image_element( $this->attribute['sg_content_icon_image'], $image_size );
+				$content    = $this->render_widget_image_element( $this->attribute['sg_content_icon_image'], $image_size, 'sg_content_icon_image' );
 			}
 		}
 

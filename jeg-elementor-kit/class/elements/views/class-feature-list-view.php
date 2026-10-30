@@ -46,7 +46,7 @@ class Feature_List_View extends View_Abstract {
 			$id         = 'elementor-repeater-item-' . esc_attr( $list['_id'] );
 			$image_size = $list['sg_setting_list_image_size_imagesize_size'];
 
-			$icon = 'icon' === $list['sg_setting_list_icon_type'] ? $this->render_icon_element( $list['sg_setting_list_icon'] ) : $this->render_image_element( $list['sg_setting_list_image'], $image_size, null, 'feature-list-img' );
+			$icon = 'icon' === $list['sg_setting_list_icon_type'] ? $this->render_icon_element( $list['sg_setting_list_icon'] ) : $this->render_widget_image_element( $list['sg_setting_list_image'], $image_size, 'sg_setting_list_image', $list, null, 'feature-list-img', esc_attr( $list['sg_setting_list_title'] ) );
 			$icon = ! empty( $list['sg_setting_list_link']['url'] ) ? $this->render_url_element( $list['sg_setting_list_link'], null, null, $icon ) : $icon;
 
 			$title = esc_attr( $list['sg_setting_list_title'] );

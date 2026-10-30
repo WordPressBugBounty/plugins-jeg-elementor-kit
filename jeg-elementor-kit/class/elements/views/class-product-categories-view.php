@@ -83,6 +83,7 @@ class Product_Categories_View extends View_WooCommerce_Abstract {
 		$block     = '';
 		$thumbnail = '';
 		$count     = '';
+		$this->reset_widget_loop_image_priority();
 
 		foreach ( $results as $category ) {
 			$show_thumbnail = 'yes' === $this->attribute['sg_content_show_thumbnail'];
@@ -90,10 +91,12 @@ class Product_Categories_View extends View_WooCommerce_Abstract {
 			$category_link  = get_category_link( $category );
 
 			if ( $show_thumbnail ) {
+				$thumbnail_id   = get_term_meta( $category->term_id, 'thumbnail_id', true );
 				$thumbnail_attr = array(
-					'id' => get_term_meta( $category->term_id, 'thumbnail_id', true ),
+					'id' => $thumbnail_id,
 				);
-				$thumbnail      = '<div class="jkit-category-thumbnail">' . $this->render_image_element( $thumbnail_attr, $this->attribute['sg_content_thumbnail_size_imagesize_size'] ) . '</div>';
+				$image           = $thumbnail_id ? $this->render_widget_loop_image_element( $thumbnail_attr, $this->attribute['sg_content_thumbnail_size_imagesize_size'], 'sg_content_thumbnail', null, null, null, $category->name ) : '';
+				$thumbnail      = '<div class="jkit-category-thumbnail">' . $image . '</div>';
 			}
 
 			if ( $show_count ) {

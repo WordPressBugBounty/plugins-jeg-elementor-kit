@@ -38,7 +38,7 @@ class Image_Box_View extends View_Abstract {
 		$image_size            = $this->attribute['sg_image_image_size_imagesize_size'];
 		$image_attachment      = $this->attribute['sg_image_choose'];
 		$image_hover_animation = esc_attr( $this->attribute['st_image_hover_animation'] );
-		$image                 = $this->render_image_element( $image_attachment, $image_size );
+		$image                 = $this->render_widget_image_element( $image_attachment, $image_size, 'sg_image' );
 
 		$image = '<div class="image-box-header elementor-animation-' . $image_hover_animation . '">' . $image . '</div>';
 		$image = 'yes' === $link_enable ? $this->render_url_element( $link, null, null, $image ) : $image;

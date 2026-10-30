@@ -594,6 +594,23 @@ class Heading_Option extends Option_Abstract {
 				),
 			),
 		);
+
+		$this->add_image_attribute_options(
+			'sg_separator_image',
+			'segment_separator',
+			array(
+				array(
+					'field'    => 'sg_separator_enable',
+					'operator' => '==',
+					'value'    => true,
+				),
+				array(
+					'field'    => 'sg_separator_style',
+					'operator' => '==',
+					'value'    => 'custom',
+				),
+			)
+		);
 	}
 
 	/**

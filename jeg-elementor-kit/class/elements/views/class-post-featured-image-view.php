@@ -20,12 +20,33 @@ class Post_Featured_Image_View extends View_Abstract {
 	 */
 	public function build_content() {
 		$content = '';
-		$image   = get_the_post_thumbnail( get_the_ID(), $this->attribute['sg_image_size_imagesize_size'] );
+		$post_id = get_the_ID();
+		$size    = $this->attribute['sg_image_size_imagesize_size'];
+		$title   = get_the_title( $post_id );
+		$image   = '';
+
+		if ( has_post_thumbnail( $post_id ) ) {
+			$image_attr = $this->get_widget_image_attributes( $this->attribute, 'sg_image' );
+			$image_attr = apply_filters( 'jkit_render_image_element', $image_attr, $this->attribute );
+			$image      = get_the_post_thumbnail( $post_id, $size, $image_attr );
+		}
 
 		if ( empty( $image ) && jeg_is_editor_elementor() ) {
 			$image_sizes = wp_get_registered_image_subsizes();
-			$size        = isset( $image_sizes[ $this->attribute['sg_image_size_imagesize_size'] ] ) ? $image_sizes[ $this->attribute['sg_image_size_imagesize_size'] ] : $image_sizes['large'];
-			$image       = '<img width="' . $size['width'] . '" height="' . $size['height'] . '" src="' . \Elementor\Utils::get_placeholder_image_src() . '"/>';
+			$dimensions  = isset( $image_sizes[ $size ] ) ? $image_sizes[ $size ] : $image_sizes['large'];
+			$image       = $this->render_widget_image_element(
+				array(
+					'url'    => \Elementor\Utils::get_placeholder_image_src(),
+					'width'  => $dimensions['width'],
+					'height' => $dimensions['height'],
+				),
+				$size,
+				'sg_image',
+				null,
+				null,
+				null,
+				$title
+			);
 		}
 
 		if ( ! empty( $image ) ) {

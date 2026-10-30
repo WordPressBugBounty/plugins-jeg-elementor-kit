@@ -235,167 +235,173 @@ class Tabs_Option extends Option_Abstract {
 			'default'     => esc_html__( 'Tab Title', 'jeg-elementor-kit' ),
 			'segment'     => 'segment_content',
 			'title_field' => '{{ sg_content_list_title }}',
-			'fields'      => array(
-				'sg_content_set_default'      => array(
-					'type'    => 'checkbox',
-					'title'   => esc_html__( 'Set as Default', 'jeg-elementor-kit' ),
-					'segment' => 'sg_content_list',
-				),
-				'sg_content_icon_type'        => array(
-					'type'    => 'radio',
-					'title'   => esc_html__( 'Icon Type', 'jeg-elementor-kit' ),
-					'segment' => 'sg_content_list',
-					'default' => 'icon',
-					'options' => array(
-						'none'  => array(
-							'title' => esc_html__( 'None', 'jeg-elementor-kit' ),
-							'icon'  => 'fas fa-ban',
+			'fields'      => array_merge(
+				array(
+					'sg_content_set_default' => array(
+						'type'    => 'checkbox',
+						'title'   => esc_html__( 'Set as Default', 'jeg-elementor-kit' ),
+						'segment' => 'sg_content_list',
+					),
+					'sg_content_icon_type'   => array(
+						'type'    => 'radio',
+						'title'   => esc_html__( 'Icon Type', 'jeg-elementor-kit' ),
+						'segment' => 'sg_content_list',
+						'default' => 'icon',
+						'options' => array(
+							'none'  => array(
+								'title' => esc_html__( 'None', 'jeg-elementor-kit' ),
+								'icon'  => 'fas fa-ban',
+							),
+							'icon'  => array(
+								'title' => esc_html__( 'Icon', 'jeg-elementor-kit' ),
+								'icon'  => 'fas fa-icons',
+							),
+							'image' => array(
+								'title' => esc_html__( 'Image', 'jeg-elementor-kit' ),
+								'icon'  => 'fas fa-image',
+							),
 						),
-						'icon'  => array(
-							'title' => esc_html__( 'Icon', 'jeg-elementor-kit' ),
-							'icon'  => 'fas fa-icons',
+					),
+					'sg_content_icon'        => array(
+						'type'       => 'iconpicker',
+						'title'      => esc_html__( 'Choose Icon', 'jeg-elementor-kit' ),
+						'default'    => array(
+							'value'   => 'fas fa-home',
+							'library' => 'fa-solid',
 						),
-						'image' => array(
-							'title' => esc_html__( 'Image', 'jeg-elementor-kit' ),
-							'icon'  => 'fas fa-image',
+						'segment'    => 'sg_content_list',
+						'dependency' => array(
+							array(
+								'field'    => 'sg_content_icon_type',
+								'operator' => '==',
+								'value'    => 'icon',
+							),
+						),
+					),
+					'sg_content_image_size'  => array(
+						'type'       => 'imagesize',
+						'title'      => esc_html__( 'Image Size', 'jeg-elementor-kit' ),
+						'segment'    => 'sg_content_list',
+						'default'    => 'thumbnail',
+						'dependency' => array(
+							array(
+								'field'    => 'sg_content_icon_type',
+								'operator' => '==',
+								'value'    => 'image',
+							),
 						),
 					),
 				),
-				'sg_content_icon'             => array(
-					'type'       => 'iconpicker',
-					'title'      => esc_html__( 'Choose Icon', 'jeg-elementor-kit' ),
-					'default'    => array(
-						'value'   => 'fas fa-home',
-						'library' => 'fa-solid',
+				$this->get_repeater_image_fields(
+					'sg_content_image',
+					'sg_content_list',
+					esc_html__( 'Choose Image ', 'jeg-elementor-kit' ),
+					array(
+						'default' => \Elementor\Utils::get_placeholder_image_src(),
 					),
-					'segment'    => 'sg_content_list',
-					'dependency' => array(
-						array(
-							'field'    => 'sg_content_icon_type',
-							'operator' => '==',
-							'value'    => 'icon',
-						),
-					),
-				),
-				'sg_content_image_size'       => array(
-					'type'       => 'imagesize',
-					'title'      => esc_html__( 'Image Size', 'jeg-elementor-kit' ),
-					'segment'    => 'sg_content_list',
-					'default'    => 'thumbnail',
-					'dependency' => array(
+					array(
 						array(
 							'field'    => 'sg_content_icon_type',
 							'operator' => '==',
 							'value'    => 'image',
 						),
-					),
+					)
 				),
-				'sg_content_image'            => array(
-					'type'       => 'image',
-					'title'      => esc_html__( 'Choose Image ', 'jeg-elementor-kit' ),
-					'segment'    => 'sg_content_list',
-					'default'    => \Elementor\Utils::get_placeholder_image_src(),
-					'dependency' => array(
-						array(
-							'field'    => 'sg_content_icon_type',
-							'operator' => '==',
-							'value'    => 'image',
+				array(
+					'sg_content_list_title'       => array(
+						'type'        => 'text',
+						'segment'     => 'sg_content_list',
+						'title'       => esc_html__( 'Title', 'jeg-elementor-kit' ),
+						'label_block' => false,
+					),
+					'sg_content_list_description' => array(
+						'type'    => 'wysiwyg',
+						'segment' => 'sg_content_list',
+						'title'   => esc_html__( 'Description', 'jeg-elementor-kit' ),
+					),
+					'sg_content_list_button'      => array(
+						'type'    => 'checkbox',
+						'title'   => esc_html__( 'Enable Button', 'jeg-elementor-kit' ),
+						'segment' => 'sg_content_list',
+					),
+					'sg_content_list_button_link' => array(
+						'type'       => 'link',
+						'title'      => esc_html__( 'Button Link', 'jeg-elementor-kit' ),
+						'segment'    => 'sg_content_list',
+						'dependency' => array(
+							array(
+								'field'    => 'sg_content_list_button',
+								'operator' => '==',
+								'value'    => 'yes',
+							),
 						),
 					),
-				),
-				'sg_content_list_title'       => array(
-					'type'        => 'text',
-					'segment'     => 'sg_content_list',
-					'title'       => esc_html__( 'Title', 'jeg-elementor-kit' ),
-					'label_block' => false,
-				),
-				'sg_content_list_description' => array(
-					'type'    => 'wysiwyg',
-					'segment' => 'sg_content_list',
-					'title'   => esc_html__( 'Description', 'jeg-elementor-kit' ),
-				),
-				'sg_content_list_button'      => array(
-					'type'    => 'checkbox',
-					'title'   => esc_html__( 'Enable Button', 'jeg-elementor-kit' ),
-					'segment' => 'sg_content_list',
-				),
-				'sg_content_list_button_link' => array(
-					'type'       => 'link',
-					'title'      => esc_html__( 'Button Link', 'jeg-elementor-kit' ),
-					'segment'    => 'sg_content_list',
-					'dependency' => array(
-						array(
-							'field'    => 'sg_content_list_button',
-							'operator' => '==',
-							'value'    => 'yes',
+					'sg_content_list_button_text' => array(
+						'type'        => 'text',
+						'segment'     => 'sg_content_list',
+						'title'       => esc_html__( 'Button Text', 'jeg-elementor-kit' ),
+						'label_block' => false,
+						'dependency'  => array(
+							array(
+								'field'    => 'sg_content_list_button',
+								'operator' => '==',
+								'value'    => 'yes',
+							),
 						),
 					),
-				),
-				'sg_content_list_button_text' => array(
-					'type'        => 'text',
-					'segment'     => 'sg_content_list',
-					'title'       => esc_html__( 'Button Text', 'jeg-elementor-kit' ),
-					'label_block' => false,
-					'dependency'  => array(
-						array(
-							'field'    => 'sg_content_list_button',
-							'operator' => '==',
-							'value'    => 'yes',
+					'sg_content_list_button_icon' => array(
+						'type'       => 'iconpicker',
+						'title'      => esc_html__( 'Choose Icon', 'jeg-elementor-kit' ),
+						'default'    => array(
+							'value'   => 'fas fa-home',
+							'library' => 'fa-solid',
+						),
+						'segment'    => 'sg_content_list',
+						'dependency' => array(
+							array(
+								'field'    => 'sg_content_list_button',
+								'operator' => '==',
+								'value'    => 'yes',
+							),
 						),
 					),
-				),
-				'sg_content_list_button_icon' => array(
-					'type'       => 'iconpicker',
-					'title'      => esc_html__( 'Choose Icon', 'jeg-elementor-kit' ),
-					'default'    => array(
-						'value'   => 'fas fa-home',
-						'library' => 'fa-solid',
-					),
-					'segment'    => 'sg_content_list',
-					'dependency' => array(
-						array(
-							'field'    => 'sg_content_list_button',
-							'operator' => '==',
-							'value'    => 'yes',
+					'sg_content_type'             => array(
+						'type'    => 'select',
+						'title'   => esc_html__( 'Content Type', 'jeg-elementor-kit' ),
+						'segment' => 'sg_content_list',
+						'default' => 'content',
+						'options' => array(
+							'content'  => esc_html__( 'Content', 'jeg-elementor-kit' ),
+							'template' => esc_html__( 'Template', 'jeg-elementor-kit' ),
 						),
 					),
-				),
-				'sg_content_type'             => array(
-					'type'    => 'select',
-					'title'   => esc_html__( 'Content Type', 'jeg-elementor-kit' ),
-					'segment' => 'sg_content_list',
-					'default' => 'content',
-					'options' => array(
-						'content'  => esc_html__( 'Content', 'jeg-elementor-kit' ),
-						'template' => esc_html__( 'Template', 'jeg-elementor-kit' ),
-					),
-				),
-				'sg_content_text'             => array(
-					'type'       => 'wysiwyg',
-					'segment'    => 'sg_content_list',
-					'title'      => esc_html__( 'Content', 'jeg-elementor-kit' ),
-					'default'    => esc_html__( 'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Optio, neque qui velit. Magni dolorum quidem ipsam eligendi, totam, facilis laudantium cum accusamus ullam voluptatibus commodi numquam, error, est. Ea, consequatur.', 'jeg-elementor-kit' ),
-					'dependency' => array(
-						array(
-							'field'    => 'sg_content_type',
-							'operator' => '==',
-							'value'    => 'content',
+					'sg_content_text'             => array(
+						'type'       => 'wysiwyg',
+						'segment'    => 'sg_content_list',
+						'title'      => esc_html__( 'Content', 'jeg-elementor-kit' ),
+						'default'    => esc_html__( 'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Optio, neque qui velit. Magni dolorum quidem ipsam eligendi, totam, facilis laudantium cum accusamus ullam voluptatibus commodi numquam, error, est. Ea, consequatur.', 'jeg-elementor-kit' ),
+						'dependency' => array(
+							array(
+								'field'    => 'sg_content_type',
+								'operator' => '==',
+								'value'    => 'content',
+							),
 						),
 					),
-				),
-				'sg_content_template'         => array(
-					'type'       => 'select',
-					'title'      => esc_html__( 'Select Template', 'jeg-elementor-kit' ),
-					'segment'    => 'sg_content_list',
-					'options'    => jkit_get_elementor_saved_template_option(),
-					'dependency' => array(
-						array(
-							'field'    => 'sg_content_type',
-							'operator' => '==',
-							'value'    => 'template',
+					'sg_content_template'         => array(
+						'type'       => 'select',
+						'title'      => esc_html__( 'Select Template', 'jeg-elementor-kit' ),
+						'segment'    => 'sg_content_list',
+						'options'    => jkit_get_elementor_saved_template_option(),
+						'dependency' => array(
+							array(
+								'field'    => 'sg_content_type',
+								'operator' => '==',
+								'value'    => 'template',
+							),
 						),
 					),
-				),
+				)
 			),
 			'default'     => array(
 				array(
@@ -620,8 +626,8 @@ class Tabs_Option extends Option_Abstract {
 					'terms'    => array(
 						array(
 							'name'     => 'sg_general_icon_enable',
-							'operator' => '==',
-							'value'    => '',
+							'operator' => '!=',
+							'value'    => 'yes',
 						),
 						array(
 							'relation' => 'and',
@@ -1248,7 +1254,7 @@ class Tabs_Option extends Option_Abstract {
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > i' => 'font-size: {{SIZE}}{{UNIT}};',
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav img' => 'width: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 			'dependency' => array(
@@ -1274,9 +1280,9 @@ class Tabs_Option extends Option_Abstract {
 			),
 			'selectors'  => array(
 				'custom' => array(
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-before .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-before .tab-nav > img, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-before .tab-nav > svg' => 'margin-right: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-after .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-after .tab-nav > img, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-after .tab-nav > svg'    => 'margin-left: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-top .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-top .tab-nav > img, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-top .tab-nav > svg'          => 'margin-bottom: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-before .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-before .tab-nav > img, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-before .tab-nav > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-before .tab-nav > .jkit-icon-svg' => 'margin-right: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-after .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-after .tab-nav > img, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-after .tab-nav > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-after .tab-nav > .jkit-icon-svg'    => 'margin-left: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-top .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-top .tab-nav > img, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-top .tab-nav > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list.icon-position-top .tab-nav > .jkit-icon-svg'          => 'margin-bottom: {{SIZE}}{{UNIT}};',
 				),
 			),
 			'dependency' => array(
@@ -1304,7 +1310,7 @@ class Tabs_Option extends Option_Abstract {
 			'title'     => esc_html__( 'Margin', 'jeg-elementor-kit' ),
 			'segment'   => 'style_tab_icon',
 			'units'     => array( 'px', '%', 'em' ),
-			'selectors' => '.jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > svg',
+			'selectors' => '.jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > .jkit-icon-svg',
 			'attribute' => 'margin',
 		);
 
@@ -1316,7 +1322,7 @@ class Tabs_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > svg path' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > .jkit-icon-svg svg path' => 'fill: {{VALUE}};',
 				),
 			),
 			'dependency' => array(
@@ -1350,7 +1356,7 @@ class Tabs_Option extends Option_Abstract {
 			),
 			'selectors' => array(
 				'custom' => array(
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > svg path' => 'transition: {{SIZE}}ms',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav > .jkit-icon-svg svg path' => 'transition: {{SIZE}}ms',
 				),
 			),
 		);
@@ -1360,7 +1366,7 @@ class Tabs_Option extends Option_Abstract {
 			'title'     => esc_html__( 'Margin', 'jeg-elementor-kit' ),
 			'segment'   => 'style_tab_icon',
 			'units'     => array( 'px', '%', 'em' ),
-			'selectors' => '.jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > svg',
+			'selectors' => '.jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > .jkit-icon-svg',
 			'attribute' => 'margin',
 		);
 
@@ -1372,7 +1378,7 @@ class Tabs_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > svg path' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover > .jkit-icon-svg svg path' => 'fill: {{VALUE}};',
 				),
 			),
 			'dependency' => array(
@@ -1400,7 +1406,7 @@ class Tabs_Option extends Option_Abstract {
 			'title'     => esc_html__( 'Margin', 'jeg-elementor-kit' ),
 			'segment'   => 'style_tab_icon',
 			'units'     => array( 'px', '%', 'em' ),
-			'selectors' => '.jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > svg',
+			'selectors' => '.jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > .jkit-icon-svg',
 			'attribute' => 'margin',
 		);
 
@@ -1412,7 +1418,7 @@ class Tabs_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > svg path' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active > .jkit-icon-svg svg path' => 'fill: {{VALUE}};',
 				),
 			),
 			'dependency' => array(
@@ -1645,7 +1651,7 @@ class Tabs_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > i' => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -1728,7 +1734,7 @@ class Tabs_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > svg path' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > .jkit-icon-svg svg path' => 'fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1755,7 +1761,7 @@ class Tabs_Option extends Option_Abstract {
 			),
 			'selectors' => array(
 				'custom' => array(
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > *, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > svg path' => 'transition: {{SIZE}}ms',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > *, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > i, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav .tab-button > .jkit-icon-svg svg path' => 'transition: {{SIZE}}ms',
 				),
 			),
 		);
@@ -1785,7 +1791,7 @@ class Tabs_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover .tab-button > i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover .tab-button > svg path' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover .tab-button > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav:hover .tab-button > .jkit-icon-svg svg path' => 'fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1826,7 +1832,7 @@ class Tabs_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active .tab-button > i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active .tab-button > svg path' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active .tab-button > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-tabs .tab-nav-list .tab-nav.active .tab-button > .jkit-icon-svg svg path' => 'fill: {{VALUE}};',
 				),
 			),
 		);

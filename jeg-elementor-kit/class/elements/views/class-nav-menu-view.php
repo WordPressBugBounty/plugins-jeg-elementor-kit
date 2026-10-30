@@ -23,7 +23,7 @@ class Nav_Menu_View extends View_Abstract {
 		$menu_breakpoint        = esc_attr( $this->attribute['sg_menu_breakpoint'] );
 		$submenu_position       = esc_attr( $this->attribute['sg_menu_sub_position'] );
 		$mobile_logo_size       = esc_attr( $this->attribute['sg_mobile_menu_logo_size_imagesize_size'] );
-		$mobile_logo_image      = $this->render_image_element( $this->attribute['sg_mobile_menu_logo'], $mobile_logo_size );
+		$mobile_logo_image      = $this->render_widget_image_element( $this->attribute['sg_mobile_menu_logo'], $mobile_logo_size, 'sg_mobile_menu_logo' );
 		$submenu_click_on_title = 'yes' === $this->attribute['sg_mobile_menu_submenu_click'] ? 'submenu-click-title' : 'submenu-click-icon';
 		$mobile_menu_icon       = $this->render_icon_element( $this->attribute['sg_mobile_menu_icon'] );
 		$mobile_close_icon      = $this->render_icon_element( $this->attribute['sg_mobile_close_icon'] );
@@ -98,6 +98,7 @@ class Nav_Menu_View extends View_Abstract {
 			array(
 				'item-indicator'       => $item_indicator_data,
 				'item-indicator-token' => $item_indicator_token,
+				'jkit-nav-menu-api' => '1',
 			)
 		) . $this->render_indicator_token_script( $this->unique_id, $item_indicator_data, $item_indicator_token );
 	}

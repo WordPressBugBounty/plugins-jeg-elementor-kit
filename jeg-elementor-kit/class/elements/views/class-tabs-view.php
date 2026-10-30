@@ -68,9 +68,9 @@ class Tabs_View extends View_Abstract {
 					}
 				} elseif ( 'image' === $icon_type ) {
 					if ( 'icon-position-after' === $icon_position ) {
-						$title = $title . $this->render_image_element( $list['sg_content_image'], $list['sg_content_image_size_imagesize_size'] );
+						$title = $title . $this->render_widget_image_element( $list['sg_content_image'], $list['sg_content_image_size_imagesize_size'], 'sg_content_image', $list, null, null, esc_attr( $list['sg_content_list_title'] ) );
 					} else {
-						$title = $this->render_image_element( $list['sg_content_image'], $list['sg_content_image_size_imagesize_size'] ) . $title;
+						$title = $this->render_widget_image_element( $list['sg_content_image'], $list['sg_content_image_size_imagesize_size'], 'sg_content_image', $list, null, null, esc_attr( $list['sg_content_list_title'] ) ) . $title;
 					}
 				}
 			}
@@ -79,7 +79,6 @@ class Tabs_View extends View_Abstract {
 
 			if ( 'gradient' === $this->attribute['st_tab_normal_background_background_background'] || 'gradient' === $this->attribute['st_tab_hover_background_background_background'] || 'gradient' === $this->attribute['st_tab_active_background_background_background'] ) {
 				$tab_class .= ' hover-gradient';
-				$nav_item   = '<span>' . $nav_item . '</span>';
 			}
 
 			$nav .= '<li class="' . $tab_class . '" data-tab="' . $tab_id . '">' . $nav_item . '</li>';

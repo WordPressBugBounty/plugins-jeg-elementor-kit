@@ -25,8 +25,9 @@ class Icon_Box_View extends View_Abstract {
 		$icon_description          = wp_kses_post( $this->attribute['sg_icon_description'] );
 		$icon_position             = ( 'top' !== $this->attribute['sg_setting_icon_position'] && empty( $this->attribute['sg_setting_icon_position_responsive'] ) ) ? esc_attr( $this->attribute['sg_setting_icon_position'] ) : esc_attr( $this->attribute['sg_setting_icon_position_responsive'] );
 		$icon_color_style          = esc_attr( $this->attribute['sg_icon_color_style'] );
+		$icon_layout_class         = 'icon' === $this->attribute['sg_icon_type'] ? ( 'centered' === ( $this->attribute['sg_icon_layout'] ?? 'legacy' ) ? ' icon-layout-centered' : ' icon-layout-legacy' ) : '';
 
-		$header      = 'none' !== $this->attribute['sg_icon_type'] ? '<div class="icon-box icon-box-header elementor-animation-' . $icon_hover_animation . '"><div class="icon style-' . $icon_color_style . '">' . $this->render_icon() . '</div></div>' : '';
+		$header      = 'none' !== $this->attribute['sg_icon_type'] ? '<div class="icon-box icon-box-header elementor-animation-' . $icon_hover_animation . '"><div class="icon style-' . $icon_color_style . $icon_layout_class . '">' . $this->render_icon() . '</div></div>' : '';
 		$description = ! empty( $icon_description ) ? '<p class="icon-box-description">' . $icon_description . '</p>' : '';
 
 		$class = 'jkit-icon-box-wrapper hover-from-' . $hover_direction;
@@ -70,7 +71,7 @@ class Icon_Box_View extends View_Abstract {
 			$icon = $this->render_icon_element( $this->attribute['sg_icon_header'] );
 		} elseif ( 'image' === $this->attribute['sg_icon_type'] ) {
 			$image_size = $this->attribute['sg_icon_image_size_imagesize_size'];
-			$icon       = $this->render_image_element( $this->attribute['sg_icon_image'], $image_size, null, null, esc_attr( $this->attribute['sg_icon_text'] ) );
+			$icon       = $this->render_widget_image_element( $this->attribute['sg_icon_image'], $image_size, 'sg_icon_image', null, null, null, esc_attr( $this->attribute['sg_icon_text'] ) );
 		}
 
 		return $icon;

@@ -531,53 +531,59 @@ class Testimonials_Option extends Option_Abstract {
 			'title'       => esc_html__( 'Testimonials', 'jeg-elementor-kit' ),
 			'segment'     => 'segment_testimonials',
 			'title_field' => '{{ sg_testimonials_list_client_name }}',
-			'fields'      => array(
-				'sg_testimonials_list_client_name'   => array(
-					'type'    => 'text',
-					'segment' => 'sg_testimonials_list',
-					'title'   => esc_html__( 'Client Name', 'jeg-elementor-kit' ),
-					'default' => esc_html__( 'John Doe', 'jeg-elementor-kit' ),
-				),
-				'sg_testimonials_list_designation'   => array(
-					'type'    => 'text',
-					'segment' => 'sg_testimonials_list',
-					'title'   => esc_html__( 'Designation', 'jeg-elementor-kit' ),
-					'default' => esc_html__( 'Designation', 'jeg-elementor-kit' ),
-				),
-				'sg_testimonials_list_review'        => array(
-					'type'    => 'textarea',
-					'segment' => 'sg_testimonials_list',
-					'title'   => esc_html__( 'Review', 'jeg-elementor-kit' ),
-					'default' => esc_html__( 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'jeg-elementor-kit' ),
-				),
-				'sg_testimonials_list_rating'        => array(
-					'type'    => 'slider',
-					'title'   => esc_html__( 'Rating', 'jeg-elementor-kit' ),
-					'default' => 5,
-					'segment' => 'sg_testimonials_list',
-					'options' => array(
-						'min'  => 0,
-						'max'  => 5,
-						'step' => 0.5,
+			'fields'      => array_merge(
+				array(
+					'sg_testimonials_list_client_name' => array(
+						'type'    => 'text',
+						'segment' => 'sg_testimonials_list',
+						'title'   => esc_html__( 'Client Name', 'jeg-elementor-kit' ),
+						'default' => esc_html__( 'John Doe', 'jeg-elementor-kit' ),
+					),
+					'sg_testimonials_list_designation' => array(
+						'type'    => 'text',
+						'segment' => 'sg_testimonials_list',
+						'title'   => esc_html__( 'Designation', 'jeg-elementor-kit' ),
+						'default' => esc_html__( 'Designation', 'jeg-elementor-kit' ),
+					),
+					'sg_testimonials_list_review'      => array(
+						'type'    => 'textarea',
+						'segment' => 'sg_testimonials_list',
+						'title'   => esc_html__( 'Review', 'jeg-elementor-kit' ),
+						'default' => esc_html__( 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.', 'jeg-elementor-kit' ),
+					),
+					'sg_testimonials_list_rating'      => array(
+						'type'    => 'slider',
+						'title'   => esc_html__( 'Rating', 'jeg-elementor-kit' ),
+						'default' => 5,
+						'segment' => 'sg_testimonials_list',
+						'options' => array(
+							'min'  => 0,
+							'max'  => 5,
+							'step' => 0.5,
+						),
 					),
 				),
-				'sg_testimonials_list_client_avatar' => array(
-					'type'        => 'image',
-					'segment'     => 'sg_testimonials_list',
-					'title'       => esc_html__( 'Client Avatar', 'jeg-elementor-kit' ),
-					'description' => esc_html__( 'Recommended Size: Thumbnail', 'jeg-elementor-kit' ),
-					'default'     => \Elementor\Utils::get_placeholder_image_src(),
+				$this->get_repeater_image_fields(
+					'sg_testimonials_list_client_avatar',
+					'sg_testimonials_list',
+					esc_html__( 'Client Avatar', 'jeg-elementor-kit' ),
+					array(
+						'description' => esc_html__( 'Recommended Size: Thumbnail', 'jeg-elementor-kit' ),
+						'default'     => \Elementor\Utils::get_placeholder_image_src(),
+					)
 				),
-				'sg_testimonials_list_background'    => array(
-					'type'      => 'background',
-					'title'     => esc_html__( 'Background', 'jeg-elementor-kit' ),
-					'segment'   => 'sg_testimonials_list',
-					'selectors' => '.jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item{{CURRENT_ITEM}} .testimonial-box',
-					'options'   => array(
-						'classic',
-						'gradient',
+				array(
+					'sg_testimonials_list_background' => array(
+						'type'      => 'background',
+						'title'     => esc_html__( 'Background', 'jeg-elementor-kit' ),
+						'segment'   => 'sg_testimonials_list',
+						'selectors' => '.jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item{{CURRENT_ITEM}} .testimonial-box',
+						'options'   => array(
+							'classic',
+							'gradient',
+						),
 					),
-				),
+				)
 			),
 			'default'     => array(
 				array(
@@ -996,7 +1002,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .icon-content'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .icon-content svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .icon-content svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1014,7 +1020,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .icon-content'     => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .icon-content svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .icon-content svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -1102,7 +1108,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .icon-content'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .icon-content svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .icon-content svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1120,7 +1126,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .icon-content'     => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .icon-content svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .icon-content svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -1259,7 +1265,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .rating-stars li'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .rating-stars li svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .rating-stars li svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1272,7 +1278,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .rating-stars li'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .rating-stars li svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item:hover .testimonial-box .rating-stars li svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1290,7 +1296,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .rating-stars li i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .rating-stars li svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .testimonials-track .testimonial-item .testimonial-box .rating-stars li svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -1811,7 +1817,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -1835,7 +1841,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button span'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1967,7 +1973,7 @@ class Testimonials_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button:hover span'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button:hover svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-testimonials .tns-controls button:hover svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

@@ -69,6 +69,7 @@ class Product_Carousel_View extends View_WooCommerce_Abstract {
 
 	public function build_column( $results ) {
 		$block = '';
+		$this->reset_widget_loop_image_priority();
 		foreach ( $results as $post ) {
 			$this->post    = get_post( $post );
 			$this->product = wc_get_product( $this->post );
@@ -117,7 +118,13 @@ class Product_Carousel_View extends View_WooCommerce_Abstract {
 	 */
 	public function render_image() {
 		$sale    = $this->render_onsale();
-		$image   = $this->product->get_image( $this->attribute['sg_content_image_size_imagesize_size'], array( 'class' => 'wp-post-image product-image jkit-product-image' ) );
+		$attr    = array_merge(
+			array(
+				'class' => 'wp-post-image product-image jkit-product-image',
+			),
+			$this->get_widget_loop_image_attributes( $this->attribute, 'sg_content_image' )
+		);
+		$image   = $this->product->get_image( $this->attribute['sg_content_image_size_imagesize_size'], $attr );
 		$content = '<div class="jkit-product-image-block">' . $sale . $image . '</div>';
 
 		return $content;
@@ -233,11 +240,15 @@ class Product_Carousel_View extends View_WooCommerce_Abstract {
 			'rel'              => 'nofollow',
 		);
 
+		$cart_icon = function_exists( 'jkit_render_icon_markup' ) ? jkit_render_icon_markup( 'fas fa-shopping-cart' ) : '';
+		$cart_icon = '' !== $cart_icon ? $cart_icon : '<i class="fas fa-shopping-cart" aria-hidden="true"></i>';
+
 		$html = sprintf(
-			'<a href="%s" data-quantity="1" class="%s" %s><i class="fas fa-shopping-cart"></i> %s</a>',
+			'<a href="%s" data-quantity="1" class="%s" %s>%s %s</a>',
 			esc_url( $this->product->add_to_cart_url() ),
 			$class,
 			wc_implode_html_attributes( $attributes ),
+			$cart_icon,
 			esc_html( $this->product->add_to_cart_text() )
 		);
 

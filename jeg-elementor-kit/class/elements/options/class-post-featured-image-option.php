@@ -103,6 +103,9 @@ class Post_Featured_Image_Option extends Option_Abstract {
 			'default' => 'large',
 		);
 
+		$this->add_image_attribute_options( 'sg_image', 'segment_image' );
+		$this->options['sg_image_loading']['default'] = 'normal';
+
 		$this->options['sg_image_link_to'] = array(
 			'type'    => 'select',
 			'title'   => esc_html__( 'Link To', 'jeg-elementor-kit' ),

@@ -277,6 +277,18 @@ class Product_Categories_Option extends Option_WooCommerce_Abstract {
 			),
 		);
 
+		$this->add_image_attribute_options(
+			'sg_content_thumbnail',
+			'segment_content',
+			array(
+				array(
+					'field'    => 'sg_content_show_thumbnail',
+					'operator' => '==',
+					'value'    => true,
+				),
+			)
+		);
+
 		$this->options['sg_content_show_count'] = array(
 			'type'      => 'checkbox',
 			'title'     => esc_html__( 'Show Count', 'jeg-elementor-kit' ),

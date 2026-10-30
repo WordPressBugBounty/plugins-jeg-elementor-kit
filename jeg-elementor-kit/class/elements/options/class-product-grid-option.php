@@ -262,6 +262,8 @@ class Product_Grid_Option extends Option_WooCommerce_Abstract {
 			'label_block' => true,
 		);
 
+		$this->add_image_attribute_options( 'sg_content_image', 'segment_content' );
+
 		$this->options['sg_content_sale'] = array(
 			'type'    => 'checkbox',
 			'title'   => esc_html__( 'Show Sale', 'jeg-elementor-kit' ),
@@ -1322,7 +1324,6 @@ class Product_Grid_Option extends Option_WooCommerce_Abstract {
 			'selectors' => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .product-order .orderby' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .product-order::before'  => 'top: {{TOP}}{{UNIT}};',
 				),
 			),
 		);
@@ -1358,7 +1359,7 @@ class Product_Grid_Option extends Option_WooCommerce_Abstract {
 			'type'      => 'color',
 			'title'     => esc_html__( 'Icon Color', 'jeg-elementor-kit' ),
 			'segment'   => 'style_sorting',
-			'selectors' => '.jeg-elementor-kit.jkit-product-grid .product-order::before',
+			'selectors' => '.jeg-elementor-kit.jkit-product-grid .product-order .product-order-icon',
 		);
 
 		$this->options['st_sorting_background'] = array(
@@ -1532,7 +1533,7 @@ class Product_Grid_Option extends Option_WooCommerce_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 			'dependency' => array(
@@ -1675,7 +1676,7 @@ class Product_Grid_Option extends Option_WooCommerce_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button, {{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button button' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button svg'                                                                                                     => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button svg'                                                                                                     => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1733,7 +1734,7 @@ class Product_Grid_Option extends Option_WooCommerce_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button:hover:not(.jkit-block-nextprev), {{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button:hover:not(.jkit-block-nextprev) button, {{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button.jkit-block-nextprev button:hover:not(.disabled)' => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button:hover:not(.jkit-block-nextprev) svg'                                                                                                                                                                                                                                                                                      => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button:hover:not(.jkit-block-nextprev) svg'                                                                                                                                                                                                                                                                                      => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -1814,7 +1815,7 @@ class Product_Grid_Option extends Option_WooCommerce_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button.jkit-block-nextprev .disabled'     => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button.jkit-block-nextprev .disabled svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-grid .jkit-block-pagination .jkit-pagination-button.jkit-block-nextprev .disabled svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

@@ -30,6 +30,6 @@ class Portfolio_Gallery_Elementor extends Elementor_Kit_Abstract {
 	 * @return array
 	 */
 	public function get_script_depends() {
-		return array( 'jkit-element-portfoliogallery' );
+		return array( 'jkit-element-portfoliogallery', 'jkit-element-background-lazy' );
 	}
 }

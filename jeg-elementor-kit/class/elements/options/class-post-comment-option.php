@@ -345,7 +345,7 @@ class Post_Comment_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-post-comment .comment-form .checkmark > i'   => 'font-size: {{SIZE}}{{UNIT}}',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-post-comment .comment-form .checkmark > svg' => 'width: {{SIZE}}{{UNIT}}',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-post-comment .comment-form .checkmark > svg, {{WRAPPER}} .jeg-elementor-kit.jkit-post-comment .comment-form .checkmark > .jkit-icon-svg' => 'font-size: {{SIZE}}{{UNIT}}',
 				),
 			),
 			'responsive' => true,
@@ -359,7 +359,7 @@ class Post_Comment_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-post-comment .comment-form .checkmark > i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-post-comment .comment-form .checkmark > svg path' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-post-comment .comment-form .checkmark > svg path, {{WRAPPER}} .jeg-elementor-kit.jkit-post-comment .comment-form .checkmark > .jkit-icon-svg svg path' => 'fill: {{VALUE}};',
 				),
 			),
 		);

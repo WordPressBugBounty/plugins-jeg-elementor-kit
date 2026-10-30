@@ -239,6 +239,10 @@ class Post_Block_View extends View_Abstract {
 			'sg_content_element_order',
 			'sg_content_breakpoint',
 			'sg_content_image_size_imagesize_size',
+			'sg_content_image_loading',
+			'sg_content_image_fetchpriority',
+			'sg_content_image_alt_source',
+			'sg_content_image_alt',
 			'sg_content_title_html_tag',
 			'sg_content_category_enable',
 			'sg_content_excerpt_enable',
@@ -270,6 +274,33 @@ class Post_Block_View extends View_Abstract {
 			'pagination_scroll_limit',
 			'pagination_icon',
 			'pagination_icon_position',
+		);
+	}
+
+	/**
+	 * Get post thumbnail markup with widget image attributes.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $size Image size.
+	 *
+	 * @return string
+	 */
+	protected function get_post_thumbnail( $post_id, $size ) {
+		$additional_class = '';
+		$has_thumbnail    = has_post_thumbnail( $post_id );
+
+		if ( ! $has_thumbnail ) {
+			$additional_class = 'no_thumbnail';
+		}
+
+		$image_attr = $has_thumbnail ? $this->get_widget_loop_image_attributes( $this->attribute, 'sg_content_image' ) : array();
+		$image_attr = apply_filters( 'jkit_render_image_element', $image_attr, $this->attribute );
+		$thumbnail  = get_the_post_thumbnail( $post_id, $size, $image_attr );
+
+		return sprintf(
+			'<div class="thumbnail-container %1$s">%2$s</div>',
+			esc_attr( $additional_class ),
+			$thumbnail
 		);
 	}
 
@@ -376,9 +407,10 @@ class Post_Block_View extends View_Abstract {
 		$html_tag   = \Elementor\Utils::validate_html_tag( $this->attribute['sg_content_title_html_tag'] );
 		$type       = esc_attr( $this->attribute['sg_content_postblock_type'] );
 		$order      = explode( ',', $this->attribute['sg_content_element_order'] );
+		$this->reset_widget_loop_image_priority();
 
 		foreach ( $results as $post ) {
-			$thumbnail        = $this->get_thumbnail( $post->ID, $image_size );
+			$thumbnail        = $this->get_post_thumbnail( $post->ID, $image_size );
 			$primary_category = $this->get_primary_category( $post->ID );
 			$post_url         = esc_url( get_the_permalink( $post ) );
 			$post_title       = esc_attr( get_the_title( $post ) );

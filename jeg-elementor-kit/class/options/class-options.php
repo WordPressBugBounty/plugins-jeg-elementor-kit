@@ -191,7 +191,10 @@ class Options {
 			'JCodeCSS'               => ' /* CUSTOM CSS */',
 			'JCodeJSHead'            => ' // Additional JS Header',
 			'JCodeJSFoot'            => ' // Additional JS Footer',
-			'JAdditionalCursor'      => true,
+			'JAdditionalInlineCSS'          => false,
+			'JAdditionalInlineCSSSizeLimit' => 500,
+			'JAdditionalCursor'             => true,
+			'JConvertSvg'                    => false,
 		);
 		$setting                     = self::get_default_elementor( $setting );
 		self::$defaults_theme_option = $setting;

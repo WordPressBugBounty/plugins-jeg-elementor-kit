@@ -3,7 +3,7 @@
         'name' => 'jegstudio/jeg-elementor-kit',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'd7cf15c4543ad99304a9042d478cf66f9328a292',
+        'reference' => '34ae5c874650c093e99361d72c449c44b78c326c',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -31,7 +31,7 @@
         'jegstudio/jeg-elementor-kit' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'd7cf15c4543ad99304a9042d478cf66f9328a292',
+            'reference' => '34ae5c874650c093e99361d72c449c44b78c326c',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

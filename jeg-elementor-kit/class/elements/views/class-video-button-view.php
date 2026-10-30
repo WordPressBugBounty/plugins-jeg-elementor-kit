@@ -23,6 +23,15 @@ class Video_Button_View extends View_Abstract {
 		$url            = $is_self_hosted ? esc_url( '#jkit_video_button_' . $this->unique_id ) : esc_url( $this->attribute['sg_video_url'] );
 		$class          = 'jkit-video-popup-btn';
 
+		if ( 'icon' === $this->attribute['sg_video_button_style'] ) {
+			$class .= ' icon-only';
+			$class .= 'centered' === ( $this->attribute['sg_icon_layout'] ?? 'legacy' ) ? ' icon-layout-centered' : ' icon-layout-legacy';
+			$icon = $this->attribute['sg_video_button_icon']['value'] ?? '';
+			if ( is_string( $icon ) && preg_match( '/(?:^|\s)(?:fas|far|fab)(?:\s|$)/', $icon ) ) {
+				$class .= ' icon-font-awesome-5';
+			}
+		}
+
 		if ( 'yes' === $this->attribute['sg_video_glow_enable'] ) {
 			$class .= ' glow-enable';
 		}

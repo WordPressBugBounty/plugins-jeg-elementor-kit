@@ -314,6 +314,8 @@ class Product_Carousel_Option extends Option_WooCommerce_Abstract {
 			'label_block' => true,
 		);
 
+		$this->add_image_attribute_options( 'sg_content_image', 'segment_content' );
+
 		$this->options['sg_content_sale'] = array(
 			'type'    => 'checkbox',
 			'title'   => esc_html__( 'Show Sale', 'jeg-elementor-kit' ),
@@ -584,7 +586,7 @@ class Product_Carousel_Option extends Option_WooCommerce_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button i'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -658,7 +660,7 @@ class Product_Carousel_Option extends Option_WooCommerce_Abstract {
 			'selectors' => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button i'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -786,7 +788,7 @@ class Product_Carousel_Option extends Option_WooCommerce_Abstract {
 			'selectors' => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button i:hover'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button svg:hover' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-product-carousel .tns-controls button svg:hover' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

@@ -19,6 +19,13 @@ use Elementor\Icons_Manager;
  */
 class View_Abstract extends Elements_View_Abstract {
 	/**
+	 * Whether a loop image has already received high fetch priority.
+	 *
+	 * @var bool
+	 */
+	protected $loop_high_priority_used = false;
+
+	/**
 	 * Temporary Attr
 	 *
 	 * @var array
@@ -170,6 +177,213 @@ class View_Abstract extends Elements_View_Abstract {
 	}
 
 	/**
+	 * Render image element with widget-specific image attributes.
+	 *
+	 * @param array       $attr Image options.
+	 * @param string      $image_size Image size.
+	 * @param string      $setting_prefix Control prefix.
+	 * @param array|null  $settings Settings source.
+	 * @param string|null $additional_id ID.
+	 * @param string|null $additional_class Class.
+	 * @param string|null $additional_alt Alt fallback.
+	 *
+	 * @return string
+	 */
+	protected function render_widget_image_element( $attr, $image_size = 'thumbnail', $setting_prefix = '', $settings = null, $additional_id = null, $additional_class = null, $additional_alt = null ) {
+		$settings     = is_array( $settings ) ? $settings : $this->attribute;
+		$image_attr   = is_array( $attr ) ? $attr : array();
+		$alt_source   = '';
+
+		if ( ! empty( $setting_prefix ) && isset( $settings[ $setting_prefix . '_alt_source' ] ) ) {
+			$alt_source = $settings[ $setting_prefix . '_alt_source' ];
+		}
+
+		$use_media_alt = 'media' === $alt_source && ! empty( $image_attr['id'] );
+		$alt_fallback  = $use_media_alt ? null : $additional_alt;
+		$extra_attr    = $this->get_widget_image_attributes( $settings, $setting_prefix, $alt_fallback );
+
+		if ( ! empty( $image_attr['id'] ) ) {
+			$attachment_id = $image_attr['id'];
+			unset( $image_attr['id'] );
+
+			if ( ! empty( $additional_id ) ) {
+				$image_attr['id'] = $additional_id;
+			}
+
+			if ( ! empty( $additional_class ) ) {
+				$image_attr['class'] = $additional_class;
+			}
+
+			$image_attr = array_merge( $image_attr, $extra_attr );
+
+			foreach ( $image_attr as $key => $data ) {
+				if ( null === $data || ( '' === $data && 'alt' !== $key ) ) {
+					unset( $image_attr[ $key ] );
+				}
+			}
+
+			$image_attr = apply_filters( 'jkit_render_image_element', $image_attr, $this->attribute );
+
+			return wp_get_attachment_image( $attachment_id, $image_size, false, $image_attr );
+		}
+
+		$src = ! empty( $image_attr['url'] ) ? $image_attr['url'] : '';
+
+		if ( empty( $src ) ) {
+			return '';
+		}
+
+		$manual_attr = array(
+			'src' => esc_url( $src ),
+		);
+
+		if ( ! empty( $additional_id ) ) {
+			$manual_attr['id'] = $additional_id;
+		}
+
+		if ( ! empty( $additional_class ) ) {
+			$manual_attr['class'] = $additional_class;
+		}
+
+		if ( ! empty( $image_attr['width'] ) ) {
+			$manual_attr['width'] = $image_attr['width'];
+		}
+
+		if ( ! empty( $image_attr['height'] ) ) {
+			$manual_attr['height'] = $image_attr['height'];
+		}
+
+		$manual_attr = array_merge( $manual_attr, $extra_attr );
+
+		ob_start();
+		\Elementor\Utils::print_wp_kses_extended( '<img ' . $this->build_html_attributes( $manual_attr ) . ' />', array( 'image' ) );
+		return ob_get_clean();
+	}
+
+	/**
+	 * Build widget image attributes from controls.
+	 *
+	 * @param array       $settings Settings source.
+	 * @param string      $setting_prefix Control prefix.
+	 * @param string|null $additional_alt Alt fallback.
+	 *
+	 * @return array
+	 */
+	protected function get_widget_image_attributes( $settings, $setting_prefix, $additional_alt = null ) {
+		$attributes = array();
+		$lazy       = ! empty( $setting_prefix ) && isset( $settings[ $setting_prefix . '_loading' ] ) && 'lazy' === $settings[ $setting_prefix . '_loading' ];
+
+		if ( $lazy ) {
+			$attributes['loading'] = 'lazy';
+		}
+
+		if ( ! $lazy && ! empty( $setting_prefix ) && isset( $settings[ $setting_prefix . '_fetchpriority' ] ) && 'high' === $settings[ $setting_prefix . '_fetchpriority' ] ) {
+			$attributes['fetchpriority'] = 'high';
+		}
+
+		$alt_source = ! empty( $setting_prefix ) && isset( $settings[ $setting_prefix . '_alt_source' ] ) ? $settings[ $setting_prefix . '_alt_source' ] : '';
+		$custom_alt = ! empty( $setting_prefix ) && isset( $settings[ $setting_prefix . '_alt' ] ) ? $settings[ $setting_prefix . '_alt' ] : '';
+
+		if ( 'decorative' === $alt_source ) {
+			$attributes['alt'] = '';
+		} elseif ( 'custom' === $alt_source && '' !== $custom_alt ) {
+			$attributes['alt'] = $custom_alt;
+		} elseif ( ! empty( $custom_alt ) && empty( $alt_source ) ) {
+			$attributes['alt'] = $custom_alt;
+		} elseif ( ! empty( $additional_alt ) ) {
+			$attributes['alt'] = $additional_alt;
+		}
+
+		return $attributes;
+	}
+
+	/**
+	 * Build image attributes while limiting high priority to the first loop item.
+	 *
+	 * @param array       $settings Settings source.
+	 * @param string      $setting_prefix Control prefix.
+	 * @param string|null $additional_alt Alt fallback.
+	 *
+	 * @return array
+	 */
+	protected function get_widget_loop_image_attributes( $settings, $setting_prefix, $additional_alt = null ) {
+		$settings = $this->get_widget_loop_image_settings( $settings, $setting_prefix );
+
+		return $this->get_widget_image_attributes( $settings, $setting_prefix, $additional_alt );
+	}
+
+	/**
+	 * Render an image while limiting high priority to the first loop item.
+	 *
+	 * @param array       $attr Image options.
+	 * @param string      $image_size Image size.
+	 * @param string      $setting_prefix Control prefix.
+	 * @param array|null  $settings Settings source.
+	 * @param string|null $additional_id ID.
+	 * @param string|null $additional_class Class.
+	 * @param string|null $additional_alt Alt fallback.
+	 *
+	 * @return string
+	 */
+	protected function render_widget_loop_image_element( $attr, $image_size = 'thumbnail', $setting_prefix = '', $settings = null, $additional_id = null, $additional_class = null, $additional_alt = null ) {
+		$settings = is_array( $settings ) ? $settings : $this->attribute;
+		$settings = $this->get_widget_loop_image_settings( $settings, $setting_prefix );
+
+		return $this->render_widget_image_element( $attr, $image_size, $setting_prefix, $settings, $additional_id, $additional_class, $additional_alt );
+	}
+
+	/**
+	 * Reset loop image priority before rendering a new result set.
+	 */
+	protected function reset_widget_loop_image_priority() {
+		$this->loop_high_priority_used = false;
+	}
+
+	/**
+	 * Downgrade high priority after the first loop image.
+	 *
+	 * @param array  $settings Settings source.
+	 * @param string $setting_prefix Control prefix.
+	 *
+	 * @return array
+	 */
+	private function get_widget_loop_image_settings( $settings, $setting_prefix ) {
+		$fetchpriority_key = $setting_prefix . '_fetchpriority';
+		$loading_key       = $setting_prefix . '_loading';
+		$lazy              = isset( $settings[ $loading_key ] ) && 'lazy' === $settings[ $loading_key ];
+		$high              = isset( $settings[ $fetchpriority_key ] ) && 'high' === $settings[ $fetchpriority_key ];
+
+		if ( $high && ! $lazy && ! $this->loop_high_priority_used && ! wp_doing_ajax() ) {
+			$this->loop_high_priority_used = true;
+		} elseif ( $high ) {
+			$settings[ $fetchpriority_key ] = 'auto';
+		}
+
+		return $settings;
+	}
+
+	/**
+	 * Build HTML attribute string.
+	 *
+	 * @param array $attributes Attribute map.
+	 *
+	 * @return string
+	 */
+	protected function build_html_attributes( $attributes ) {
+		$html = array();
+
+		foreach ( $attributes as $key => $value ) {
+			if ( null === $value ) {
+				continue;
+			}
+
+			$html[] = sprintf( '%s="%s"', esc_attr( $key ), esc_attr( $value ) );
+		}
+
+		return implode( ' ', $html );
+	}
+
+	/**
 	 * Build icon element from given setting. Use Elementor Icon Manager. Render as string
 	 *
 	 * @param array $icon Icon options from the setting.
@@ -179,6 +393,18 @@ class View_Abstract extends Elements_View_Abstract {
 	 */
 	protected function render_icon_element( $icon, $attr = array() ) {
 		$attr = array_merge( $attr, array( 'aria-hidden' => 'true' ) );
+
+		if ( is_array( $icon ) && 'jkiticon' === ( isset( $icon['library'] ) ? $icon['library'] : '' ) && ! empty( $icon['value'] ) && is_string( $icon['value'] ) && false === strpos( $icon['value'], 'jki-' ) ) {
+			$icon['value'] = 'jki-' . $icon['value'];
+		}
+
+		if ( function_exists( 'jkit_render_icon_markup' ) && is_array( $icon ) && ! empty( $icon['value'] ) && is_string( $icon['value'] ) && ( false !== strpos( $icon['value'], 'fa-' ) || 'jkiticon' === ( isset( $icon['library'] ) ? $icon['library'] : '' ) || false !== strpos( $icon['value'], 'jki-' ) ) ) {
+			$icon_markup = jkit_render_icon_markup( $icon['value'], $attr );
+
+			if ( '' !== $icon_markup ) {
+				return $icon_markup;
+			}
+		}
 
 		ob_start();
 		Icons_Manager::render_icon( $icon, $attr );

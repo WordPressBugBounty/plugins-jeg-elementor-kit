@@ -262,52 +262,60 @@ class Client_Logo_Option extends Option_Abstract {
 			'title'       => esc_html__( 'Repeater List', 'jeg-elementor-kit' ),
 			'segment'     => 'segment_logo',
 			'title_field' => '{{ sg_logo_list_title }}',
-			'fields'      => array(
-				'sg_logo_list_title'        => array(
-					'type'    => 'text',
-					'segment' => 'sg_logo_list',
-					'title'   => esc_html__( 'Title', 'jeg-elementor-kit' ),
-					'default' => esc_html__( 'Title', 'jeg-elementor-kit' ),
+			'fields'      => array_merge(
+				array(
+					'sg_logo_list_title' => array(
+						'type'    => 'text',
+						'segment' => 'sg_logo_list',
+						'title'   => esc_html__( 'Title', 'jeg-elementor-kit' ),
+						'default' => esc_html__( 'Title', 'jeg-elementor-kit' ),
+					),
 				),
-				'sg_logo_list_image'        => array(
-					'type'    => 'image',
-					'segment' => 'sg_logo_list',
-					'title'   => esc_html__( 'Client Logo', 'jeg-elementor-kit' ),
+				$this->get_repeater_image_fields( 'sg_logo_list_image', 'sg_logo_list', esc_html__( 'Client Logo', 'jeg-elementor-kit' ) ),
+				array(
+					'sg_logo_list_hover_enable' => array(
+						'type'    => 'checkbox',
+						'segment' => 'sg_logo_list',
+						'title'   => esc_html__( 'Enable Hover Logo', 'jeg-elementor-kit' ),
+					),
 				),
-				'sg_logo_list_hover_enable' => array(
-					'type'    => 'checkbox',
-					'segment' => 'sg_logo_list',
-					'title'   => esc_html__( 'Enable Hover Logo', 'jeg-elementor-kit' ),
-				),
-				'sg_logo_list_hover_logo'   => array(
-					'type'       => 'image',
-					'segment'    => 'sg_logo_list',
-					'title'      => esc_html__( 'Hover Logo', 'jeg-elementor-kit' ),
-					'dependency' => array(
+				$this->get_repeater_image_fields(
+					'sg_logo_list_hover_logo',
+					'sg_logo_list',
+					esc_html__( 'Hover Logo', 'jeg-elementor-kit' ),
+					array(),
+					array(
 						array(
 							'field'    => 'sg_logo_list_hover_enable',
 							'operator' => '==',
 							'value'    => true,
 						),
 					),
+					array(
+						'loading_title'       => esc_html__( 'Hover Image Loading', 'jeg-elementor-kit' ),
+						'alt_source_title'    => esc_html__( 'Hover Alt Source', 'jeg-elementor-kit' ),
+						'alt_title'           => esc_html__( 'Hover Alt Text', 'jeg-elementor-kit' ),
+					)
 				),
-				'sg_logo_list_link_enable'  => array(
-					'type'    => 'checkbox',
-					'segment' => 'sg_logo_list',
-					'title'   => esc_html__( 'Enable Link', 'jeg-elementor-kit' ),
-				),
-				'sg_logo_list_link'         => array(
-					'type'       => 'link',
-					'segment'    => 'sg_logo_list',
-					'title'      => esc_html__( 'Link', 'jeg-elementor-kit' ),
-					'dependency' => array(
-						array(
-							'field'    => 'sg_logo_list_link_enable',
-							'operator' => '==',
-							'value'    => true,
+				array(
+					'sg_logo_list_link_enable' => array(
+						'type'    => 'checkbox',
+						'segment' => 'sg_logo_list',
+						'title'   => esc_html__( 'Enable Link', 'jeg-elementor-kit' ),
+					),
+					'sg_logo_list_link'        => array(
+						'type'       => 'link',
+						'segment'    => 'sg_logo_list',
+						'title'      => esc_html__( 'Link', 'jeg-elementor-kit' ),
+						'dependency' => array(
+							array(
+								'field'    => 'sg_logo_list_link_enable',
+								'operator' => '==',
+								'value'    => true,
+							),
 						),
 					),
-				),
+				)
 			),
 			'default'     => array(
 				array(
@@ -638,7 +646,7 @@ class Client_Logo_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button span'   => 'font-size: {{SIZE}}{{UNIT}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button svg' => 'width: {{SIZE}}{{UNIT}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button svg' => 'font-size: {{SIZE}}{{UNIT}};',
 				),
 			),
 		);
@@ -662,7 +670,7 @@ class Client_Logo_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button span'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);
@@ -794,7 +802,7 @@ class Client_Logo_Option extends Option_Abstract {
 			'selectors'  => array(
 				'custom' => array(
 					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button:hover span'   => 'color: {{VALUE}};',
-					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button:hover svg' => 'fill: {{VALUE}};',
+					'{{WRAPPER}} .jeg-elementor-kit.jkit-client-logo .tns-controls button:hover svg' => 'color: {{VALUE}}; fill: {{VALUE}};',
 				),
 			),
 		);

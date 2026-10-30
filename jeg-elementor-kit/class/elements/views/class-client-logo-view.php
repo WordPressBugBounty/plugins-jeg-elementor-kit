@@ -41,8 +41,8 @@ class Client_Logo_View extends View_Abstract {
 		$image_size = $this->attribute['sg_logo_image_size_imagesize_size'];
 
 		foreach ( $this->attribute['sg_logo_list'] as $logo ) {
-			$hover_image = 'yes' === $logo['sg_logo_list_hover_enable'] ? $this->render_image_element( $logo['sg_logo_list_hover_logo'], $image_size, null, 'hover-image', esc_attr( $logo['sg_logo_list_title'] ) ) : '';
-			$logo_image  = $this->render_image_element( $logo['sg_logo_list_image'], $image_size, null, 'main-image', esc_attr( $logo['sg_logo_list_title'] ) );
+			$hover_image = 'yes' === $logo['sg_logo_list_hover_enable'] ? $this->render_widget_image_element( $logo['sg_logo_list_hover_logo'], $image_size, 'sg_logo_list_hover_logo', $logo, null, 'hover-image', esc_attr( $logo['sg_logo_list_title'] ) ) : '';
+			$logo_image  = $this->render_widget_image_element( $logo['sg_logo_list_image'], $image_size, 'sg_logo_list_image', $logo, null, 'main-image', esc_attr( $logo['sg_logo_list_title'] ) );
 			$logo_url    = $logo['sg_logo_list_link_enable'];
 
 			if ( 'yes' === $logo_url ) {

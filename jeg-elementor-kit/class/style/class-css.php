@@ -23,11 +23,16 @@ use Elementor\Plugin;
 class CSS {
 
 	/**
+	 * Directory name.
+	 */
+	const DIR = 'jeg-elementor-kit';
+
+	/**
 	 * Directory
 	 *
 	 * @var string
 	 */
-	private $dir = 'jeg-elementor-kit';
+	private $dir = self::DIR;
 
 	/**
 	 * CSS
@@ -51,13 +56,22 @@ class CSS {
 	private $settings;
 
 	/**
-	 * Cass construct
+	 * Write generated CSS to files.
 	 *
-	 * @param string $settings options.
+	 * @var boolean
+	 */
+	private $write_file;
+
+	/**
+	 * CSS construct
+	 *
+	 * @param string  $settings   options.
+	 * @param boolean $write_file Whether generated CSS should be written to files.
 	 * @return void
 	 */
-	public function __construct( $settings ) {
-		$this->settings = self::adjust_settings( $settings );
+	public function __construct( $settings, $write_file = true ) {
+		$this->settings   = self::adjust_settings( $settings );
+		$this->write_file = $write_file;
 		if ( class_exists( '\Elementor' ) ) {
 			$br_points = \Elementor\Core\Responsive\Responsive::get_breakpoints();
 		} else {
@@ -70,7 +84,9 @@ class CSS {
 		$this->br = $br_points;
 
 		$this->get_css_from_settings();
-		$this->combine_css();
+		if ( $this->write_file ) {
+			$this->combine_css();
+		}
 	}
 
 	/**
@@ -80,8 +96,8 @@ class CSS {
 	 */
 	public function combine_css() {
 		foreach ( $this->css as $type => $css ) {
-			$name    = 'jeg-elementor-kit-' . $type . '.css';
-			$file    = $this->get_file_info( $name, 'path' );
+			$name    = self::get_css_file_name( $type );
+			$file    = self::get_file_info( $name, 'path' );
 			$content = $this->minify_css( $css );
 
 			if ( $this->check_folder() && ! empty( $content ) ) {
@@ -95,6 +111,37 @@ class CSS {
 				$wp_filesystem->put_contents( $file, $content, FS_CHMOD_FILE );
 			}
 		}
+	}
+
+	/**
+	 * Get generated CSS.
+	 *
+	 * @param string|null $type CSS type.
+	 *
+	 * @return string|array
+	 */
+	public function get_css( $type = null ) {
+		if ( null !== $type ) {
+			return isset( $this->css[ $type ] ) ? $this->minify_css( $this->css[ $type ] ) : '';
+		}
+
+		$css = array();
+		foreach ( $this->css as $css_type => $content ) {
+			$css[ $css_type ] = $this->minify_css( $content );
+		}
+
+		return $css;
+	}
+
+	/**
+	 * Get generated CSS file name.
+	 *
+	 * @param string $type CSS type.
+	 *
+	 * @return string
+	 */
+	public static function get_css_file_name( $type ) {
+		return 'jeg-elementor-kit-' . $type . '.css';
 	}
 
 	/**
@@ -135,7 +182,7 @@ class CSS {
 	 *
 	 * @return string
 	 */
-	public function get_file_info( $name, $type = 'path' ) {
+	public static function get_file_info( $name, $type = 'path' ) {
 		$upload_dir      = wp_upload_dir();
 		$before_filename = '';
 
@@ -149,7 +196,7 @@ class CSS {
 				break;
 		}
 
-		return sprintf( '%s/%s/%s', $before_filename, $this->dir, $name );
+		return sprintf( '%s/%s/%s', $before_filename, self::DIR, $name );
 	}
 
 	/**
@@ -202,13 +249,13 @@ class CSS {
 			$br_points     = $this->br;
 
 			// Global Color.
-			include JEG_ELEMENTOR_KIT_FILE . '/class/style/extra/global-color-css.php';
+			include JEG_ELEMENTOR_KIT_DIR . 'class/style/extra/global-color-css.php';
 
 			// Global Font.
 			// include JEG_ELEMENTOR_KIT_FILE . /'style/extra/global-font-css.php';
 
 			// Global Buttons.
-			include JEG_ELEMENTOR_KIT_FILE . '/class/style/extra/global-buttons-css.php';
+			include JEG_ELEMENTOR_KIT_DIR . 'class/style/extra/global-buttons-css.php';
 
 			// Custom CSS.
 			$css .= $json_settings['JCodeCSS'];

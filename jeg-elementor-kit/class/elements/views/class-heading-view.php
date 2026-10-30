@@ -200,7 +200,7 @@ class Heading_View extends View_Abstract {
 
 			if ( 'custom' === $style ) {
 				$image_size      = $this->attribute['sg_separator_image_size_imagesize_size'];
-				$image_separator = $this->render_image_element( $this->attribute['sg_separator_image'], $image_size );
+				$image_separator = $this->render_widget_image_element( $this->attribute['sg_separator_image'], $image_size, 'sg_separator_image' );
 			}
 
 			$content = '<div class="heading-section-separator"><div class="separator-wrapper style-' . $style . '">' . $image_separator . '</div></div>';
