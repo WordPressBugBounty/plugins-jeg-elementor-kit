@@ -88,7 +88,7 @@ class Post_Author_View extends View_Abstract {
 				$author = get_the_author_meta( 'user_login', $post->post_author );
 				break;
 			case 'user_bio':
-				$author = get_the_author_meta( 'description', $post->post_author );
+				$author = wp_kses( get_the_author_meta( 'description', $post->post_author ), wp_kses_allowed_html( 'pre_user_description' ) );
 				break;
 			case 'user_image':
 				$author = get_avatar( get_the_author_meta( 'email', $post->post_author ), 256 );

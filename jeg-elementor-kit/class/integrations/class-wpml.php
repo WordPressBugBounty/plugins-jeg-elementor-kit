@@ -277,6 +277,7 @@ class WPML {
 				$this->field( 'sg_text_before', __( 'Jeg Kit Animated Text: Text: Before Text', 'jeg-elementor-kit' ) ),
 				$this->field( 'sg_text_animated', __( 'Jeg Kit Animated Text: Text: Animated Text', 'jeg-elementor-kit' ) ),
 				$this->field( 'sg_text_after', __( 'Jeg Kit Animated Text: Text: After Text', 'jeg-elementor-kit' ) ),
+				'sg_text_link' => $this->field( 'url', __( 'Jeg Kit Animated Text: Text: Link', 'jeg-elementor-kit' ), 'LINK' ),
 			),
 			'integration-class' => Animated_Text_Module::class,
 		);

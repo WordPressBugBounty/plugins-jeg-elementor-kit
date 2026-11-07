@@ -30,10 +30,12 @@ foreach ( $json_settings as $key_settings => $settings_value ) {
 			}
 			break;
 		case 'JButtonsTextShadow':
-			if ( isset( $settings_value['button_text_shadow_text_shadow_type'] ) ) {
-				$text_shadow = $settings_value['button_text_shadow_text_shadow_type'];
+			$text_shadow = isset( $settings_value['button_text_shadow_text_shadow'] ) && is_array( $settings_value['button_text_shadow_text_shadow'] )
+				? $settings_value['button_text_shadow_text_shadow']
+				: ( $settings_value['button_text_shadow_text_shadow_type'] ?? null );
 
-				$color      = $text_shadow['color'];
+			if ( is_array( $text_shadow ) ) {
+				$color      = $text_shadow['color'] ?? '';
 				$horizontal = ( ! empty( $text_shadow['horizontal'] ) ) ? $text_shadow['horizontal'] . 'px ' : '0 ';
 				$vertical   = ( ! empty( $text_shadow['vertical'] ) ) ? $text_shadow['vertical'] . 'px ' : '0 ';
 				$blur       = ( ! empty( $text_shadow['blur'] ) ) ? $text_shadow['blur'] . 'px ' : '0 ';

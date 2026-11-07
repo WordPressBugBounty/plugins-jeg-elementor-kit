@@ -2,6 +2,12 @@
 
 This file preserves the complete changelog history that was previously kept in `readme.txt` before shortening the WordPress.org-facing `Changelog` section to stay under the 5,000-word limit.
 
+## 3.3.1 - 07-11-2026
+
+* Improvement: Security issues.
+* Improvement: Added WPML compatibility for the Animated Text widget.
+* Fix: Prevented a fatal error when generating global button text shadow CSS.
+
 ## 3.3.0 - 30-10-2026
 
 * New: Added an Optimizer dashboard entry for Jeg Kit Pro users.

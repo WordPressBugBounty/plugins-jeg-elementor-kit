@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: Jegtheme <support@jegtheme.com>\n"
-"POT-Creation-Date: 2026-10-30 03:28+0000\n"
+"POT-Creation-Date: 2026-11-07 13:26+0000\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
 "X-Poedit-SearchPath-0: .\n"
@@ -1074,135 +1074,139 @@ msgstr ""
 msgid "Jeg Kit Animated Text: Text: After Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:288
-msgid "Jeg Kit Pie Chart: Content: Title"
+#: jeg-elementor-kit/class/integrations/class-wpml.php:280
+msgid "Jeg Kit Animated Text: Text: Link"
 msgstr ""
 
 #: jeg-elementor-kit/class/integrations/class-wpml.php:289
+msgid "Jeg Kit Pie Chart: Content: Title"
+msgstr ""
+
+#: jeg-elementor-kit/class/integrations/class-wpml.php:290
 msgid "Jeg Kit Pie Chart: Content: Description"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:297
+#: jeg-elementor-kit/class/integrations/class-wpml.php:298
 msgid "Jeg Kit Fun Fact: Content: Number Prefix"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:298
+#: jeg-elementor-kit/class/integrations/class-wpml.php:299
 msgid "Jeg Kit Fun Fact: Content: Number"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:299
+#: jeg-elementor-kit/class/integrations/class-wpml.php:300
 msgid "Jeg Kit Fun Fact: Content: Number Suffix"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:300
+#: jeg-elementor-kit/class/integrations/class-wpml.php:301
 msgid "Jeg Kit Fun Fact: Content: Title"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:301
+#: jeg-elementor-kit/class/integrations/class-wpml.php:302
 msgid "Jeg Kit Fun Fact: Content: Super"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:309
+#: jeg-elementor-kit/class/integrations/class-wpml.php:310
 msgid "Jeg Kit Team: Team Member: Member Name"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:310
+#: jeg-elementor-kit/class/integrations/class-wpml.php:311
 msgid "Jeg Kit Team: Team Member: Position"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:311
+#: jeg-elementor-kit/class/integrations/class-wpml.php:312
 msgid "Jeg Kit Team: Team Member: Description"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:312
+#: jeg-elementor-kit/class/integrations/class-wpml.php:313
 msgid "Jeg Kit Team: Team Member: Phone"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:313
+#: jeg-elementor-kit/class/integrations/class-wpml.php:314
 msgid "Jeg Kit Team: Team Member: Email"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:322
+#: jeg-elementor-kit/class/integrations/class-wpml.php:323
 msgid "Jeg Kit Post Block: Content Setting: Excerpt More"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:323
+#: jeg-elementor-kit/class/integrations/class-wpml.php:324
 msgid "Jeg Kit Post Block: Content Setting: Read More Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:324
+#: jeg-elementor-kit/class/integrations/class-wpml.php:325
 msgid "Jeg Kit Post Block: Content Setting: Meta Author \"by\" Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:325
+#: jeg-elementor-kit/class/integrations/class-wpml.php:326
 msgid "Jeg Kit Post Block: Content Setting: Post Date Custom Format"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:326
+#: jeg-elementor-kit/class/integrations/class-wpml.php:327
 msgid "Jeg Kit Post Block: Pagination: Previous Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:327
+#: jeg-elementor-kit/class/integrations/class-wpml.php:328
 msgid "Jeg Kit Post Block: Pagination: Next Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:328
+#: jeg-elementor-kit/class/integrations/class-wpml.php:329
 msgid "Jeg Kit Post Block: Pagination: Load More Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:329
+#: jeg-elementor-kit/class/integrations/class-wpml.php:330
 msgid "Jeg Kit Post Block: Pagination: Loading Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:337
+#: jeg-elementor-kit/class/integrations/class-wpml.php:338
 msgid "Jeg Kit Post List: Content Setting: Post Date Custom Format"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:338
+#: jeg-elementor-kit/class/integrations/class-wpml.php:339
 msgid "Jeg Kit Post List: Pagination: Previous Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:339
+#: jeg-elementor-kit/class/integrations/class-wpml.php:340
 msgid "Jeg Kit Post List: Pagination: Next Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:340
+#: jeg-elementor-kit/class/integrations/class-wpml.php:341
 msgid "Jeg Kit Post List: Pagination: Load More Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:341
+#: jeg-elementor-kit/class/integrations/class-wpml.php:342
 msgid "Jeg Kit Post List: Pagination: Loading Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:342
+#: jeg-elementor-kit/class/integrations/class-wpml.php:343
 msgid "Jeg Kit Post List: No Content: Text"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:350
+#: jeg-elementor-kit/class/integrations/class-wpml.php:351
 msgid "Jeg Kit Post Date: Date: Custom Format"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:351
+#: jeg-elementor-kit/class/integrations/class-wpml.php:352
 msgid "Jeg Kit Post Date: Date: Custom Link"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:359
+#: jeg-elementor-kit/class/integrations/class-wpml.php:360
 msgid "Jeg Kit Post Author: Author: Custom Link"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:367
+#: jeg-elementor-kit/class/integrations/class-wpml.php:368
 msgid "Jeg Kit Post Title: Title: Custom Link"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:375
+#: jeg-elementor-kit/class/integrations/class-wpml.php:376
 msgid "Jeg Kit Post Featured Image: Image: Custom Link"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:383
+#: jeg-elementor-kit/class/integrations/class-wpml.php:384
 msgid "Jeg Kit Post Excerpt: Excerpt: Custom Link"
 msgstr ""
 
-#: jeg-elementor-kit/class/integrations/class-wpml.php:391
+#: jeg-elementor-kit/class/integrations/class-wpml.php:392
 msgid "Jeg Kit Post Terms: Terms: Separator"
 msgstr ""
 

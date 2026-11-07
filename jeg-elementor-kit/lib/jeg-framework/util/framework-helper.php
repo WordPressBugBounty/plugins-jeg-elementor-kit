@@ -152,7 +152,7 @@ if ( ! function_exists( 'jeg_allowed_html' ) ) {
 	 * @return array
 	 */
 	function jeg_allowed_html( $allowedtags, $context = '' ) {
-		if ( ! empty( $context ) && in_array( $context, array( 'comment', 'pre_comment_content', 'post_comment' ), true ) ) {
+		if ( ! empty( $context ) && in_array( $context, array( 'comment', 'pre_comment_content', 'post_comment', 'pre_user_description' ), true ) ) {
 			return $allowedtags;
 		}
 

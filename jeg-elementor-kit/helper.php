@@ -908,8 +908,8 @@ if ( ! function_exists( 'jkit_allowed_html' ) ) {
 	 * @return array
 	 */
 	function jkit_allowed_html( $allowedtags = array(), $context = '' ) {
-		if ( ! empty( $context ) && in_array( $context, array( 'comment', 'pre_comment_content', 'post_comment', 'post' ), true ) ) {
-			if ( 'comment' === $context || 'pre_comment_content' === $context || 'post_comment' === $context ) {
+		if ( ! empty( $context ) && in_array( $context, array( 'comment', 'pre_comment_content', 'post_comment', 'post', 'pre_user_description' ), true ) ) {
+			if ( 'comment' === $context || 'pre_comment_content' === $context || 'post_comment' === $context || 'pre_user_description' === $context ) {
 				return $allowedtags;
 			}
 		}
