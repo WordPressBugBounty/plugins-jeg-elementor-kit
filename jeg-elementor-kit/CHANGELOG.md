@@ -2,6 +2,13 @@
 
 This file preserves the complete changelog history that was previously kept in `readme.txt` before shortening the WordPress.org-facing `Changelog` section to stay under the 5,000-word limit.
 
+## 3.3.2 - 28-11-2026
+
+* Improvement: Added WPML compatibility for the Contact Form 7 widget.
+* Improvement: Security issues.
+* Fix: Prevented shortcodes in comments from being rendered by the Post Comment widget.
+
+
 ## 3.3.1 - 07-11-2026
 
 * Improvement: Security issues.

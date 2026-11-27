@@ -61,7 +61,10 @@ class Product_Carousel_View extends View_WooCommerce_Abstract {
 	 */
 	public function render_column( $results ) {
 		$content = $this->build_column( $results );
-		$wrapper = '<div class="products jkit-products">' . $content . '</div>';
+		$track          = '<div class="products jkit-products">' . $content . '</div>';
+		$controls       = $this->render_navigation();
+		$controls_first = 'top-left' === $this->attribute['sg_carousel_arrow_position'] || 'top-right' === $this->attribute['sg_carousel_arrow_position'];
+		$wrapper        = $controls_first ? $controls . $track : $track . $controls;
 		$wrapper = '<div class="woocommerce">' . $wrapper . '</div>';
 
 		return $wrapper;
@@ -256,6 +259,16 @@ class Product_Carousel_View extends View_WooCommerce_Abstract {
 	}
 
 	/**
+	 * Render carousel navigation.
+	 */
+	private function render_navigation() {
+		$nav_left  = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_carousel_arrow_left'] ) );
+		$nav_right = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_carousel_arrow_right'] ) );
+
+		return '<div class="tns-controls"><button type="button">' . $nav_left . '</button><button type="button">' . $nav_right . '</button></div>';
+	}
+
+	/**
 	 * Render Option
 	 */
 	private function render_option() {
@@ -289,8 +302,6 @@ class Product_Carousel_View extends View_WooCommerce_Abstract {
 				'margin' => 10,
 			),
 		);
-		$nav_left  = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_carousel_arrow_left'] ) );
-		$nav_right = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_carousel_arrow_right'] ) );
 		$items     = ! empty( $this->attribute['sg_carousel_slide_show_responsive']['size'] ) ? $this->attribute['sg_carousel_slide_show_responsive']['size'] : $default['dekstop']['items'];
 		$margin    = ! empty( $this->attribute['sg_carousel_margin_responsive']['size'] ) ? $this->attribute['sg_carousel_margin_responsive']['size'] : $default['dekstop']['margin'];
 
@@ -325,8 +336,6 @@ class Product_Carousel_View extends View_WooCommerce_Abstract {
 			'autoplay_speed'       => ! empty( $this->attribute['sg_carousel_autoplay_speed']['size'] ) ? intval( $this->attribute['sg_carousel_autoplay_speed']['size'] ) : '',
 			'autoplay_hover_pause' => 'yes' === $this->attribute['sg_carousel_autoplay_pause'],
 			'show_navigation'      => 'yes' === $this->attribute['sg_carousel_arrow'],
-			'navigation_left'      => $nav_left,
-			'navigation_right'     => $nav_right,
 			'show_dots'            => 'yes' === $this->attribute['sg_carousel_dots'],
 			'arrow_position'       => 'top-left' === $this->attribute['sg_carousel_arrow_position'] || 'top-right' === $this->attribute['sg_carousel_arrow_position'] ? 'top' : 'bottom',
 			'responsive'           => $responsive,

@@ -23,10 +23,10 @@ class Testimonials_View extends View_Abstract {
 		$arrow_position = 'arrow-' . esc_attr( $this->attribute['sg_setting_arrow_position'] );
 		$layout         = esc_attr( $this->attribute['sg_layout_testimonial_choose'] );
 
-		$output =
-		'<div class="testimonials-list">
-            <div class="testimonials-track">' . $this->render_testimonials() . '</div>
-        </div>';
+		$controls       = $this->render_navigation();
+		$track          = '<div class="testimonials-track">' . $this->render_testimonials() . '</div>';
+		$controls_first = 'top-left' === $this->attribute['sg_setting_arrow_position'] || 'top-right' === $this->attribute['sg_setting_arrow_position'];
+		$output         = '<div class="testimonials-list">' . ( $controls_first ? $controls . $track : $track . $controls ) . '</div>';
 
 		return $this->render_wrapper(
 			'testimonials',
@@ -347,6 +347,24 @@ class Testimonials_View extends View_Abstract {
 	}
 
 	/**
+	 * Render carousel navigation.
+	 */
+	private function render_navigation() {
+		$nav_left  = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_setting_arrow_left'] ) );
+		$nav_right = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_setting_arrow_right'] ) );
+
+		if ( 'gradient' === $this->attribute['st_arrow_normal_background_background_background'] || 'gradient' === $this->attribute['st_arrow_hover_background_background_background'] ) {
+			$nav_left  = '<span class="hover-gradient">' . $nav_left . '</span>';
+			$nav_right = '<span class="hover-gradient">' . $nav_right . '</span>';
+		} else {
+			$nav_left  = '<span>' . $nav_left . '</span>';
+			$nav_right = '<span>' . $nav_right . '</span>';
+		}
+
+		return '<div class="tns-controls"><button type="button">' . $nav_left . '</button><button type="button">' . $nav_right . '</button></div>';
+	}
+
+	/**
 	 * Render Option
 	 */
 	private function render_option() {
@@ -381,19 +399,8 @@ class Testimonials_View extends View_Abstract {
 				'margin' => 10,
 			),
 		);
-		$nav_left    = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_setting_arrow_left'] ) );
-		$nav_right   = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_setting_arrow_right'] ) );
 		$items       = ! empty( $this->attribute['sg_setting_slide_show_responsive']['size'] ) ? $this->attribute['sg_setting_slide_show_responsive']['size'] : $default['dekstop']['items'];
 		$margin      = ! empty( $this->attribute['sg_setting_margin_responsive']['size'] ) ? $this->attribute['sg_setting_margin_responsive']['size'] : $default['dekstop']['margin'];
-
-		if ( 'gradient' === $this->attribute['st_arrow_normal_background_background_background'] || 'gradient' === $this->attribute['st_arrow_hover_background_background_background'] ) {
-			$icon_class = 'hover-gradient';
-			$nav_left   = '<span class="' . $icon_class . '">' . $nav_left . '</span>';
-			$nav_right  = '<span class="' . $icon_class . '">' . $nav_right . '</span>';
-		} else {
-			$nav_left  = '<span>' . $nav_left . '</span>';
-			$nav_right = '<span>' . $nav_right . '</span>';
-		}
 
 		if ( isset( $breakpoints[0]['key'] ) && 'widescreen' === $breakpoints[0]['key'] ) {
 			$responsive[ $breakpoints[0]['key'] ] = array(
@@ -451,8 +458,6 @@ class Testimonials_View extends View_Abstract {
 			'autoplay_speed'       => ! empty( $this->attribute['sg_setting_autoplay_speed']['size'] ) ? intval( $this->attribute['sg_setting_autoplay_speed']['size'] ) : '',
 			'autoplay_hover_pause' => 'yes' === $this->attribute['sg_setting_autoplay_pause'],
 			'show_navigation'      => 'yes' === $this->attribute['sg_setting_arrow'],
-			'navigation_left'      => $nav_left,
-			'navigation_right'     => $nav_right,
 			'show_dots'            => 'yes' === $this->attribute['sg_setting_dots'],
 			'arrow_position'       => 'top-left' === $this->attribute['sg_setting_arrow_position'] || 'top-right' === $this->attribute['sg_setting_arrow_position'] ? 'top' : 'bottom',
 			'responsive'           => $responsive,

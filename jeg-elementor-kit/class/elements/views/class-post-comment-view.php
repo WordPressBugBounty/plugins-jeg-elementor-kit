@@ -33,10 +33,22 @@ class Post_Comment_View extends View_Abstract {
 		}
 
 		ob_start();
+		add_filter( 'comment_text', array( $this, 'protect_comment_shortcodes' ), PHP_INT_MAX );
 		comments_template();
+		remove_filter( 'comment_text', array( $this, 'protect_comment_shortcodes' ), PHP_INT_MAX );
 		$content = ob_get_contents();
 		ob_end_clean();
 		return $this->render_wrapper( 'post-comment', $content );
+	}
+
+	/**
+	 * Keep comment text from being processed as shortcodes in the widget output.
+	 *
+	 * @param string $text Rendered comment text.
+	 * @return string
+	 */
+	public function protect_comment_shortcodes( $text ) {
+		return str_replace( array( '[', ']' ), array( '&#x5b;', '&#x5d;' ), $text );
 	}
 
 	/**

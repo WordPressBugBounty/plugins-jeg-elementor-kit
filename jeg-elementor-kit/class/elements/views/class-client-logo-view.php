@@ -20,7 +20,10 @@ class Client_Logo_View extends View_Abstract {
 	 */
 	public function build_content() {
 		$arrow_position = esc_attr( $this->attribute['sg_setting_arrow_position'] );
-		$output         = '<div class="client-list"><div class="client-track">' . $this->render_logo() . '</div></div>';
+		$controls       = $this->render_navigation();
+		$track          = '<div class="client-track">' . $this->render_logo() . '</div>';
+		$controls_first = 'top-left' === $this->attribute['sg_setting_arrow_position'] || 'top-right' === $this->attribute['sg_setting_arrow_position'];
+		$output         = '<div class="client-list">' . ( $controls_first ? $controls . $track : $track . $controls ) . '</div>';
 
 		return $this->render_wrapper(
 			'client-logo',
@@ -59,6 +62,26 @@ class Client_Logo_View extends View_Abstract {
 	}
 
 	/**
+	 * Render the carousel controls without passing HTML through JavaScript settings.
+	 */
+	private function render_navigation() {
+		$nav_left   = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_setting_arrow_left'] ) );
+		$nav_right  = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_setting_arrow_right'] ) );
+
+		if ( 'gradient' === $this->attribute['st_arrow_normal_background_background_background'] || 'gradient' === $this->attribute['st_arrow_hover_background_background_background'] ) {
+			$icon_class = 'hover-gradient';
+			$nav_left   = '<span class="' . $icon_class . '">' . $nav_left . '</span>';
+			$nav_right  = '<span class="' . $icon_class . '">' . $nav_right . '</span>';
+		} else {
+			$nav_left  = '<span>' . $nav_left . '</span>';
+			$nav_right = '<span>' . $nav_right . '</span>';
+		}
+
+
+		return '<div class="tns-controls"><button type="button">' . $nav_left . '</button><button type="button">' . $nav_right . '</button></div>';
+	}
+
+	/**
 	 * Render Option
 	 */
 	private function render_option() {
@@ -69,19 +92,8 @@ class Client_Logo_View extends View_Abstract {
 			),
 		);
 		$responsive = array();
-		$nav_left   = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_setting_arrow_left'] ) );
-		$nav_right  = preg_replace( '~[\r\n\s]+~', ' ', $this->render_icon_element( $this->attribute['sg_setting_arrow_right'] ) );
 		$items      = ! empty( $this->attribute['sg_setting_slide_show_responsive']['size'] ) ? $this->attribute['sg_setting_slide_show_responsive']['size'] : $default['dekstop']['items'];
 		$margin     = ! empty( $this->attribute['sg_setting_margin_responsive']['size'] ) ? $this->attribute['sg_setting_margin_responsive']['size'] : $default['dekstop']['margin'];
-
-		if ( 'gradient' === $this->attribute['st_arrow_normal_background_background_background'] || 'gradient' === $this->attribute['st_arrow_hover_background_background_background'] ) {
-			$icon_class = 'hover-gradient';
-			$nav_left   = '<span class="' . $icon_class . '">' . $nav_left . '</span>';
-			$nav_right  = '<span class="' . $icon_class . '">' . $nav_right . '</span>';
-		} else {
-			$nav_left  = '<span>' . $nav_left . '</span>';
-			$nav_right = '<span>' . $nav_right . '</span>';
-		}
 
 		$prev_key              = 'desktop';
 		$responsive['desktop'] = array(
@@ -114,8 +126,6 @@ class Client_Logo_View extends View_Abstract {
 			'autoplay_speed'       => intval( $this->attribute['sg_setting_autoplay_speed']['size'] ),
 			'autoplay_hover_pause' => 'yes' === $this->attribute['sg_setting_autoplay_pause'],
 			'show_navigation'      => 'yes' === $this->attribute['sg_setting_arrow'],
-			'navigation_left'      => $nav_left,
-			'navigation_right'     => $nav_right,
 			'show_dots'            => 'yes' === $this->attribute['sg_setting_dots'],
 			'arrow_position'       => 'top-left' === $this->attribute['sg_setting_arrow_position'] || 'top-right' === $this->attribute['sg_setting_arrow_position'] ? 'top' : 'bottom',
 			'responsive'           => $responsive,

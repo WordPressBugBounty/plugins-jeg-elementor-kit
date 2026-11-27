@@ -557,8 +557,8 @@ class View_Abstract extends Elements_View_Abstract {
 				$next_class = $next ? '' : 'disabled';
 
 				if ( 'text' === $pagination_button_display ) {
-					$prev = isset( $this->attribute['pagination_prev_text'] ) ? $this->attribute['pagination_prev_text'] : '';
-					$next = isset( $this->attribute['pagination_next_text'] ) ? $this->attribute['pagination_next_text'] : '';
+					$prev = isset( $this->attribute['pagination_prev_text'] ) ? esc_html( $this->attribute['pagination_prev_text'] ) : '';
+					$next = isset( $this->attribute['pagination_next_text'] ) ? esc_html( $this->attribute['pagination_next_text'] ) : '';
 				} elseif ( 'icon' === $pagination_button_display ) {
 					$prev = $this->render_icon_element( $this->attribute['pagination_prev_icon'] );
 					$next = $this->render_icon_element( $this->attribute['pagination_next_icon'] );
@@ -567,7 +567,7 @@ class View_Abstract extends Elements_View_Abstract {
 				$class = sprintf(
 					'jkit-block-%s jkit-nextprev-%s',
 					$this->attribute['pagination_mode'],
-					isset( $this->attribute['pagination_style'] ) ? $this->attribute['pagination_style'] : ''
+					isset( $this->attribute['pagination_style'] ) ? esc_attr( $this->attribute['pagination_style'] ) : ''
 				);
 
 				$output =

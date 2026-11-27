@@ -23,9 +23,14 @@ class Contact_Form_7_View extends View_Abstract {
 
 		if ( function_exists( 'wpcf7' ) ) {
 			$form_id = intval( $this->attribute['sg_setting_contact_form'] );
+
+			if ( class_exists( 'SitePress' ) ) {
+				$form_id = apply_filters( 'wpml_object_id', $form_id, 'wpcf7_contact_form', true );
+			}
+
 			$form    = get_post( $form_id );
 
-			if ( 'wpcf7_contact_form' === $form->post_type ) {
+			if ( $form && 'wpcf7_contact_form' === $form->post_type ) {
 				$output = $this->render_wrapper( 'contact-form-7', do_shortcode( '[contact-form-7 id="' . $form_id . '"]' ) );
 			}
 		}
