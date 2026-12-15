@@ -28,6 +28,12 @@ class Ajax {
 	 */
 	private $endpoint = 'jkit-ajax-request';
 
+	/** @var string[] Built-in views intentionally exposed through this dispatcher. */
+	private $ajax_elements = array( 'jkit_post_block', 'jkit_post_list', 'jkit_product_grid', 'jkit_mailchimp' );
+
+	/** @var string|null Current built-in view registration, scoped to one call. */
+	private $element_name_ajax;
+
 	/**
 	 * Block ajax prefix
 	 *
@@ -110,15 +116,36 @@ class Ajax {
 			if ( isset( $wp->query_vars['action'] ) ) {
 				$action         = $wp->query_vars['action'];
 				$element_prefix = self::$element_ajax_prefix;
+				if ( ! is_string( $action ) || '' === $action ) {
+					$this->reject_element_ajax();
+					return;
+				}
 
 				if ( 0 === strpos( $action, $element_prefix ) ) {
-					$element_name = str_replace( $element_prefix, '', $action );
-					$this->element_ajax( $element_name );
+					$element_name = substr( $action, strlen( $element_prefix ) );
+					if ( in_array( $element_name, $this->ajax_elements, true ) ) {
+						$this->element_ajax( $element_name );
+					} elseif ( false === has_action( 'jkit_elements_ajax_' . $action ) ) {
+						$this->reject_element_ajax();
+						return;
+					}
 				}
 
 				do_action( 'jkit_elements_ajax_' . $action );
 			}
 		}
+	}
+
+	/** Reject malformed/unknown built-in actions without exposing dispatch details. */
+	private function reject_element_ajax() {
+		nocache_headers();
+		wp_send_json_error(
+			array(
+				'code'    => 'jkit_invalid_public_query',
+				'message' => __( 'Unable to load content. Please try again.', 'jeg-elementor-kit' ),
+			),
+			400
+		);
 	}
 
 	/**
@@ -189,14 +216,24 @@ class Ajax {
 	 * @return mixed
 	 */
 	public function element_ajax( $element_ajax ) {
+		if ( ! in_array( $element_ajax, $this->ajax_elements, true ) ) {
+			return null;
+		}
+		if ( 'jkit_product_grid' === $element_ajax && ! class_exists( 'WC_Query' ) ) {
+			$this->reject_element_ajax();
+			return null;
+		}
+		$previous = $this->element_name_ajax;
 		$this->element_name_ajax = $element_ajax;
 		add_filter( 'jeg_register_elements', array( $this, 'register_ajax_element' ) );
-		$instance = $this->manager->get_element_view( $element_ajax );
-
-		if ( $instance instanceof View_Abstract ) {
-			$instance->ajax_request();
-		} else {
-			return null;
+		try {
+			$instance = $this->manager->get_element_view( $element_ajax );
+			if ( $instance instanceof View_Abstract ) {
+				$instance->ajax_request();
+			}
+		} finally {
+			remove_filter( 'jeg_register_elements', array( $this, 'register_ajax_element' ) );
+			$this->element_name_ajax = $previous;
 		}
 	}
 
@@ -207,6 +244,9 @@ class Ajax {
 	 * @return array
 	 */
 	public function register_ajax_element( $elements ) {
+		if ( ! in_array( $this->element_name_ajax, $this->ajax_elements, true ) ) {
+			return $elements;
+		}
 		$name      = str_replace( 'jkit_', '', $this->element_name_ajax );
 		$namespace = '\Jeg\Elementor_Kit\Elements';
 

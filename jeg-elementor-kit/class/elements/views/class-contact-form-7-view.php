@@ -31,7 +31,10 @@ class Contact_Form_7_View extends View_Abstract {
 			$form    = get_post( $form_id );
 
 			if ( $form && 'wpcf7_contact_form' === $form->post_type ) {
-				$output = $this->render_wrapper( 'contact-form-7', do_shortcode( '[contact-form-7 id="' . $form_id . '"]' ) );
+				$form_html = do_shortcode( '[contact-form-7 id="' . $form_id . '"]' );
+				// Preserve literal field values through WordPress's later shortcode pass.
+				$form_html = str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), $form_html );
+				$output    = $this->render_wrapper( 'contact-form-7', $form_html );
 			}
 		}
 

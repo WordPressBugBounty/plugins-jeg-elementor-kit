@@ -59,12 +59,10 @@ class Product_Grid_View extends View_WooCommerce_Abstract {
 	 * Ajax request handler
 	 */
 	public function ajax_request() {
-		// @codingStandardsIgnoreStart sanitize value using jeg_sanitize_array
-		$attr        = jeg_sanitize_array( $_REQUEST['data'] );
-		// @codingStandardsIgnoreEnd
+		$attr        = $this->get_public_ajax_request( true );
 		$query_param = $this->build_ajax_query( $attr );
 		$query_param = $this->filter_wc_post_attribute( $query_param );
-		$results     = $this->build_query( $query_param );
+		$results     = $this->build_public_query( $query_param );
 		$this->wc_query->remove_ordering_args();
 
 		$this->set_attribute( $attr['attr'] );

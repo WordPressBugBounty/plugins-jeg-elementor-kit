@@ -2,6 +2,12 @@
 
 This file preserves the complete changelog history that was previously kept in `readme.txt` before shortening the WordPress.org-facing `Changelog` section to stay under the 5,000-word limit.
 
+## 3.3.4 - 15-12-2026
+
+* Security: Hardened Search and Contact Form 7 widgets against unintended shortcode execution.
+* Security: Restricted public AJAX queries to publicly accessible content.
+* Fix: Improved pagination error recovery and scroll-loading compatibility.
+
 ## 3.3.3 - 10-12-2026
 
 * Improvement: Confirmed compatibility with WordPress 7.2.

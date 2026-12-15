@@ -59,8 +59,9 @@ class Search_View extends View_Abstract {
 	 */
 	private function render_form( $icon ) {
 		$language_prefix = function_exists( 'pll_current_language' ) ? pll_current_language() : '';
-		$placeholder     = esc_attr( $this->attribute['sg_search_placeholder'] );
-		$button_icon     = 'icon' === $this->attribute['sg_search_button_style'] ? $icon : esc_attr( $this->attribute['sg_search_text'] );
+		$placeholder     = $this->escape_search_literal( $this->attribute['sg_search_placeholder'] );
+		$button_icon     = 'icon' === $this->attribute['sg_search_button_style'] ? $icon : $this->escape_search_literal( $this->attribute['sg_search_text'] );
+		$search_query    = $this->escape_search_literal( get_search_query( false ) );
 
 		$button_class = 'jkit-search-button';
 		$input_class  = 'jkit-search-field';
@@ -73,9 +74,22 @@ class Search_View extends View_Abstract {
 		return '<div class="jkit-search-panel">
 					<form role="search" method="get" class="jkit-search-group" action="' . esc_url( home_url( '/' . $language_prefix ) ) . '">
 						<label class="screen-reader-text" for="' . $input_id . '">' . esc_html__( 'Search', 'jeg-elementor-kit' ) . '</label>
-						<input id="' . $input_id . '" type="search" class="' . $input_class . '" placeholder="' . $placeholder . '" value="' . esc_attr( get_search_query() ) . '" name="s" autocomplete="on" />
+						<input id="' . $input_id . '" type="search" class="' . $input_class . '" placeholder="' . $placeholder . '" value="' . $search_query . '" name="s" autocomplete="on" />
 						<button type="submit" class="' . $button_class . '" aria-label="' . esc_attr__( 'Search', 'jeg-elementor-kit' ) . '">' . $button_icon . '</button>
 					</form>
 				</div>';
+	}
+
+	/**
+	 * Escape literal form text before WordPress's later content shortcode pass.
+	 *
+	 * Attribute escaping also protects the button's literal text; bracket entities
+	 * preserve its display without exposing shortcode delimiters in either context.
+	 *
+	 * @param string $value Literal search query or widget setting.
+	 * @return string
+	 */
+	private function escape_search_literal( $value ) {
+		return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), esc_attr( $value ) );
 	}
 }

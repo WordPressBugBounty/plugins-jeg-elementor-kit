@@ -545,6 +545,7 @@ JS
 	 */
 	public function localize_script() {
 		$option['element_prefix'] = self::$element_ajax_prefix;
+		$option['pagination_error'] = __( 'Unable to load content. Please try again.', 'jeg-elementor-kit' );
 
 		return $option;
 	}

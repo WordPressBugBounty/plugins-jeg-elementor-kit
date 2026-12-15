@@ -106,7 +106,7 @@ abstract class Elements_View_Abstract {
 			$this->set_attribute( $attr );
 		}
 
-		$result = Query::get( $attr );
+		$result = $this->get_query( $attr );
 
 		if ( isset( $attr['unique_content'] ) && 'disable' !== $attr['unique_content'] ) {
 			$this->manager->add_unique_article( $attr['unique_content'], $this->collect_post_id( $result ) );
@@ -119,6 +119,16 @@ abstract class Elements_View_Abstract {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Query boundary for consumers needing a per-call policy before result hooks.
+	 *
+	 * @param array $attr Query attributes.
+	 * @return array
+	 */
+	protected function get_query( $attr ) {
+		return Query::get( $attr );
 	}
 
 	/**

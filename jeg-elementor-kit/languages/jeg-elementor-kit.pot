@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: Jegtheme <support@jegtheme.com>\n"
-"POT-Creation-Date: 2026-12-10 08:18+0000\n"
+"POT-Creation-Date: 2026-12-15 02:42+0000\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
 "X-Poedit-SearchPath-0: .\n"
@@ -69,7 +69,7 @@ msgstr ""
 msgid "Banner closed successfully."
 msgstr ""
 
-#: jeg-elementor-kit/class/admin/class-api.php:993, jeg-elementor-kit/class/admin/class-api.php:1078, jeg-elementor-kit/class/ajax/class-ajax.php:451, jeg-elementor-kit/class/ajax/class-ajax.php:525
+#: jeg-elementor-kit/class/admin/class-api.php:993, jeg-elementor-kit/class/admin/class-api.php:1078, jeg-elementor-kit/class/ajax/class-ajax.php:491, jeg-elementor-kit/class/ajax/class-ajax.php:565
 msgid "Upgrade to Pro to create more header or footer templates."
 msgstr ""
 
@@ -109,7 +109,7 @@ msgstr ""
 msgid "Failed update option"
 msgstr ""
 
-#: jeg-elementor-kit/class/admin/class-api.php:1353, jeg-elementor-kit/class/ajax/class-ajax.php:261
+#: jeg-elementor-kit/class/admin/class-api.php:1353, jeg-elementor-kit/class/ajax/class-ajax.php:301
 msgid "API Key is Invalid."
 msgstr ""
 
@@ -282,19 +282,27 @@ msgstr ""
 msgid "Variant ID is required."
 msgstr ""
 
-#: jeg-elementor-kit/class/ajax/class-ajax.php:172, jeg-elementor-kit/class/ajax/class-ajax.php:163, jeg-elementor-kit/class/ajax/class-ajax.php:153, jeg-elementor-kit/class/ajax/class-ajax.php:143, jeg-elementor-kit/class/dashboard/template/class-template-dashboard-abstract.php:84
+#: jeg-elementor-kit/class/ajax/class-ajax.php:145, jeg-elementor-kit/class/assets/class-asset.php:548, jeg-elementor-kit/class/elements/views/class-view-abstract.php:48
+msgid "Unable to load content. Please try again."
+msgstr ""
+
+#: jeg-elementor-kit/class/ajax/class-ajax.php:199, jeg-elementor-kit/class/ajax/class-ajax.php:190, jeg-elementor-kit/class/ajax/class-ajax.php:180, jeg-elementor-kit/class/ajax/class-ajax.php:170, jeg-elementor-kit/class/dashboard/template/class-template-dashboard-abstract.php:84
 msgid "Success Save Data"
 msgstr ""
 
-#: jeg-elementor-kit/class/ajax/class-ajax.php:493, jeg-elementor-kit/class/dashboard/template/class-template-dashboard-abstract.php:523
+#: jeg-elementor-kit/class/ajax/class-ajax.php:533, jeg-elementor-kit/class/dashboard/template/class-template-dashboard-abstract.php:523
 msgid "Clone"
 msgstr ""
 
-#: jeg-elementor-kit/class/assets/class-asset.php:1654
+#: jeg-elementor-kit/class/ajax/class-public-query-policy.php:222
+msgid "Invalid public content request."
+msgstr ""
+
+#: jeg-elementor-kit/class/assets/class-asset.php:1655
 msgid "Jeg Kit - Icons"
 msgstr ""
 
-#: jeg-elementor-kit/class/assets/class-asset.php:1734
+#: jeg-elementor-kit/class/assets/class-asset.php:1735
 msgid "This file cannot be sanitized; therefore, it cannot be checked for security and cannot be uploaded for security reasons. For further inquiries, please contact Jeg Kit support."
 msgstr ""
 
@@ -466,7 +474,7 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: jeg-elementor-kit/class/dashboard/class-dashboard.php:919, jeg-elementor-kit/class/dashboard/template/class-template-dashboard-abstract.php:171, jeg-elementor-kit/class/elements/options/class-gallery-option.php:189, jeg-elementor-kit/class/elements/options/class-search-option.php:75, jeg-elementor-kit/class/elements/views/class-search-view.php:75, jeg-elementor-kit/class/elements/views/class-search-view.php:77
+#: jeg-elementor-kit/class/dashboard/class-dashboard.php:919, jeg-elementor-kit/class/dashboard/template/class-template-dashboard-abstract.php:171, jeg-elementor-kit/class/elements/options/class-gallery-option.php:189, jeg-elementor-kit/class/elements/options/class-search-option.php:75, jeg-elementor-kit/class/elements/views/class-search-view.php:76, jeg-elementor-kit/class/elements/views/class-search-view.php:78
 msgid "Search"
 msgstr ""
 
@@ -4463,7 +4471,7 @@ msgstr ""
 msgid "Gap"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/options/class-option-woocommerce-abstract.php:765, jeg-elementor-kit/class/elements/options/class-product-grid-option.php:120, jeg-elementor-kit/class/elements/views/class-product-carousel-view.php:189, jeg-elementor-kit/class/elements/views/class-product-grid-view.php:298
+#: jeg-elementor-kit/class/elements/options/class-option-woocommerce-abstract.php:765, jeg-elementor-kit/class/elements/options/class-product-grid-option.php:120, jeg-elementor-kit/class/elements/views/class-product-carousel-view.php:189, jeg-elementor-kit/class/elements/views/class-product-grid-view.php:296
 msgid "Sale"
 msgstr ""
 
@@ -5984,7 +5992,7 @@ msgstr ""
 msgid "Something went wrong: "
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-post-block-view.php:389, jeg-elementor-kit/class/elements/views/class-post-date-view.php:30, jeg-elementor-kit/class/elements/views/class-post-list-view.php:140
+#: jeg-elementor-kit/class/elements/views/class-post-block-view.php:387, jeg-elementor-kit/class/elements/views/class-post-date-view.php:30, jeg-elementor-kit/class/elements/views/class-post-list-view.php:138
 msgid " - Updated on "
 msgstr ""
 
@@ -6009,31 +6017,31 @@ msgid "Dummy "
 msgstr ""
 
 #. translators: %s: rating
-#: jeg-elementor-kit/class/elements/views/class-product-carousel-view.php:205, jeg-elementor-kit/class/elements/views/class-product-grid-view.php:313
+#: jeg-elementor-kit/class/elements/views/class-product-carousel-view.php:205, jeg-elementor-kit/class/elements/views/class-product-grid-view.php:311
 msgid "Rated %s out of 5"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:149
+#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:147
 msgid "Default sorting"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:150
+#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:148
 msgid "Sort by popularity"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:151
+#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:149
 msgid "Sort by average rating"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:152
+#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:150
 msgid "Sort by latest"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:153
+#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:151
 msgid "Sort by price: low to high"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:154
+#: jeg-elementor-kit/class/elements/views/class-product-grid-view.php:152
 msgid "Sort by price: high to low"
 msgstr ""
 
@@ -6041,11 +6049,11 @@ msgstr ""
 msgid "Open search dialog"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-view-abstract.php:575
+#: jeg-elementor-kit/class/elements/views/class-view-abstract.php:641
 msgid "Previous"
 msgstr ""
 
-#: jeg-elementor-kit/class/elements/views/class-view-abstract.php:576
+#: jeg-elementor-kit/class/elements/views/class-view-abstract.php:642
 msgid "Next"
 msgstr ""
 

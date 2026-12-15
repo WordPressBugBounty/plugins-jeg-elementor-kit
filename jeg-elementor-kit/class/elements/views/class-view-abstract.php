@@ -11,6 +11,9 @@ namespace Jeg\Elementor_Kit\Elements\Views;
 
 use Jeg\Element\Elements\Elements_View_Abstract;
 use Elementor\Icons_Manager;
+use Jeg\Element\Query;
+use Jeg\Elementor_Kit\Ajax\Public_Query_Policy;
+use Jeg\Elementor_Kit\Ajax\Public_Query_Scope;
 
 /**
  * Class View_Abstract
@@ -18,6 +21,69 @@ use Elementor\Icons_Manager;
  * @package Jeg\Elementor_Kit\Elements\Views
  */
 class View_Abstract extends Elements_View_Abstract {
+	/** @var bool Restrict only an explicitly entered public AJAX query. */
+	private $public_ajax_query = false;
+
+	/**
+	 * Validate raw public input before any query, cache, hook or renderer.
+	 *
+	 * @param bool $product Whether this is the product-only handler.
+	 * @return array
+	 */
+	protected function get_public_ajax_request( $product = false ) {
+		nocache_headers();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public route; content authorization is server-side.
+		$data = Public_Query_Policy::normalize_request( isset( $_REQUEST['data'] ) ? $_REQUEST['data'] : null );
+		if ( is_wp_error( $data ) || ( $product && array( 'product' ) !== array_values( (array) $data['attr']['post_type'] ) ) ) {
+			$this->reject_public_ajax_request();
+		}
+		return $data;
+	}
+
+	/** Terminate without content, identifiers, counts or authorization details. */
+	protected function reject_public_ajax_request() {
+		wp_send_json_error(
+			array(
+				'code'    => 'jkit_invalid_public_query',
+				'message' => __( 'Unable to load content. Please try again.', 'jeg-elementor-kit' ),
+			),
+			400
+		);
+	}
+
+	/**
+	 * Enter the public policy only for this call, preserving editor consumers.
+	 *
+	 * @param array $attr Query attributes.
+	 * @return array
+	 */
+	protected function build_public_query( $attr ) {
+		$previous = $this->public_ajax_query;
+		$this->public_ajax_query = true;
+		try {
+			return $this->build_query( $attr );
+		} finally {
+			$this->public_ajax_query = $previous;
+		}
+	}
+
+	/**
+	 * Shared-library extension, before thumbnail caching and result-related hooks.
+	 *
+	 * @param array $attr Effective query attributes (including unique exclusions).
+	 * @return array
+	 */
+	protected function get_query( $attr ) {
+		if ( ! $this->public_ajax_query ) {
+			return parent::get_query( $attr );
+		}
+		$attr = Public_Query_Policy::normalize_attributes( $attr );
+		if ( is_wp_error( $attr ) ) {
+			$this->reject_public_ajax_request();
+		}
+		$scope = new Public_Query_Scope( $attr );
+		return Query::get( $attr, array( 'query' => array( $scope, 'query' ), 'results' => array( $scope, 'results' ) ) );
+	}
 	/**
 	 * Whether a loop image has already received high fetch priority.
 	 *

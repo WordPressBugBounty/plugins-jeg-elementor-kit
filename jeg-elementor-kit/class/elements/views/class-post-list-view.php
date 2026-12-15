@@ -77,11 +77,9 @@ class Post_List_View extends View_Abstract {
 	 * Ajax request handler
 	 */
 	public function ajax_request() {
-		// @codingStandardsIgnoreStart sanitize value using jeg_sanitize_array
-		$attr        = jeg_sanitize_array( $_REQUEST['data'] );
-		// @codingStandardsIgnoreEnd
+		$attr        = $this->get_public_ajax_request();
 		$query_param = $this->build_ajax_query( $attr );
-		$results     = $this->build_query( $query_param );
+		$results     = $this->build_public_query( $query_param );
 
 		$this->set_attribute( $attr['attr'] );
 
