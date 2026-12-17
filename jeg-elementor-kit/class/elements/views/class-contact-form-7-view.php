@@ -32,8 +32,9 @@ class Contact_Form_7_View extends View_Abstract {
 
 			if ( $form && 'wpcf7_contact_form' === $form->post_type ) {
 				$form_html = do_shortcode( '[contact-form-7 id="' . $form_id . '"]' );
-				// Preserve literal field values through WordPress's later shortcode pass.
-				$form_html = str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), $form_html );
+				// Core restores &#91;/&#93; after shortcode callbacks, including Elementor's cache callback.
+				// Use hexadecimal entities so later shortcode passes keep field values literal.
+				$form_html = str_replace( array( '[', ']', '&#91;', '&#93;' ), array( '&#x5B;', '&#x5D;', '&#x5B;', '&#x5D;' ), $form_html );
 				$output    = $this->render_wrapper( 'contact-form-7', $form_html );
 			}
 		}
