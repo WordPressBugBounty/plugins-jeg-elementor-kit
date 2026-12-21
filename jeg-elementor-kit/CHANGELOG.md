@@ -2,6 +2,10 @@
 
 This file preserves the complete changelog history that was previously kept in `readme.txt` before shortening the WordPress.org-facing `Changelog` section to stay under the 5,000-word limit.
 
+## 3.3.6 - 21-12-2026
+
+* Security: Restricted public Post Block, Post List, and Product Grid AJAX attributes to prevent unsafe query structures.
+
 ## 3.3.5 - 17-12-2026
 
 * Security: Hardened Contact Form 7 output against unintended shortcode execution with Elementor element caching enabled.

@@ -30,13 +30,31 @@ class Public_Query_Policy {
 	 * @return array|\WP_Error Normalized request envelope or rejection.
 	 */
 	public static function normalize_request( $data ) {
+		return self::normalize( $data, false );
+	}
+
+	/**
+	 * Normalize public fields; only the second, server-side boundary may retain
+	 * taxonomy clauses constructed by filter_wc_post_attribute().
+	 *
+	 * @param mixed $data Raw request envelope.
+	 * @param bool  $effective Whether attributes have already crossed the request boundary.
+	 * @return array|\WP_Error
+	 */
+	private static function normalize( $data, $effective ) {
 		if ( ! is_array( $data ) || ! isset( $data['attr'] ) || ! is_array( $data['attr'] ) || ! self::valid_shape( $data ) ) {
 			return self::reject();
 		}
 
 		// Validate structural/security fields before text sanitization can repair them.
 		$data = wp_unslash( $data );
-		$attr = $data['attr'];
+		$allowed = self::request_attribute_keys();
+		if ( $effective ) {
+			// These never come from the request: pagination and product clauses are rebuilt in PHP.
+			$allowed[] = 'paged';
+			$allowed[] = 'taxonomy';
+		}
+		$attr = array_intersect_key( $data['attr'], array_flip( $allowed ) );
 		if ( ! isset( $attr['post_type'], $attr['number_post'], $data['current_page'] ) ) {
 			return self::reject();
 		}
@@ -60,6 +78,23 @@ class Public_Query_Policy {
 		}
 		if ( array_key_exists( 'pagination_mode', $attr ) && ! in_array( $attr['pagination_mode'], array( 'disable', 'nextprev', 'loadmore', 'scrollload' ), true ) ) {
 			return self::reject();
+		}
+		// Only existing slider, icon, image-size and ID-list controls accept arrays.
+		$compound = array(
+			'post_type', 'number_post', 'pagination_number_post',
+			'include_post', 'exclude_post', 'wc_include_post', 'wc_exclude_post',
+			'sg_content_excerpt_length', 'sg_content_column', 'sg_content_image_size',
+			'sg_content_image_size_imagesize_size', 'pagination_icon',
+			'sg_content_readmore_icon', 'sg_content_comment_icon', 'sg_content_meta_author_icon',
+			'sg_content_meta_date_icon', 'sg_content_meta_category_icon', 'sg_content_icon',
+		);
+		if ( $effective ) {
+			$compound[] = 'taxonomy';
+		}
+		foreach ( $attr as $key => $value ) {
+			if ( ! in_array( $key, $compound, true ) && ! is_scalar( $value ) ) {
+				return self::reject();
+			}
 		}
 		foreach ( array( 'sort_by', 'unique_content', 'lang' ) as $key ) {
 			if ( array_key_exists( $key, $attr ) && ! is_string( $attr[ $key ] ) ) {
@@ -98,8 +133,11 @@ class Public_Query_Policy {
 		$attr['pagination_mode']        = isset( $attr['pagination_mode'] ) ? $attr['pagination_mode'] : 'disable';
 		$attr['post_offset']            = $offset;
 		$attr['sort_by']                = isset( $attr['sort_by'] ) ? $attr['sort_by'] : 'latest';
-		$data['attr']                  = $attr;
-		$data                          = jeg_sanitize_array( $data );
+		$data = array(
+			'current_page' => $page,
+			'attr'         => $attr,
+		);
+		$data = jeg_sanitize_array( $data );
 		// The existing sanitizer converts scalars to strings; retain validated types.
 		foreach ( array( 'number_post', 'pagination_number_post', 'post_offset', 'has_password' ) as $key ) {
 			$data['attr'][ $key ] = $attr[ $key ];
@@ -110,13 +148,102 @@ class Public_Query_Policy {
 
 	/**
 	 * Revalidate effective, already unslashed attributes after widget normalization.
+	 * Call only after normalize_request(); taxonomy additions here must come from PHP.
 	 *
 	 * @param array $attr Effective query attributes.
 	 * @return array|\WP_Error
 	 */
 	public static function normalize_attributes( $attr ) {
-		$data = self::normalize_request( wp_slash( array( 'current_page' => isset( $attr['paged'] ) ? $attr['paged'] : 1, 'attr' => $attr ) ) );
+		$data = self::normalize( wp_slash( array( 'current_page' => isset( $attr['paged'] ) ? $attr['paged'] : 1, 'attr' => $attr ) ), true );
 		return is_wp_error( $data ) ? $data : $data['attr'];
+	}
+
+	/**
+	 * Fixed public schema: query selectors and rendering controls emitted by the
+	 * three widgets' get_ajax_param() methods. Never accept arbitrary WP_Query
+	 * structures (date_query, taxonomy, year, monthnum, day) from the browser.
+	 *
+	 * @return array
+	 */
+	private static function request_attribute_keys() {
+		return array(
+			'lang',
+			'post_type',
+			'number_post',
+			'post_offset',
+			'unique_content',
+			'include_post',
+			'exclude_post',
+			'include_category',
+			'exclude_category',
+			'include_author',
+			'include_tag',
+			'exclude_tag',
+			'sort_by',
+			'sg_content_postblock_type',
+			'sg_content_element_order',
+			'sg_content_breakpoint',
+			'sg_content_image_size_imagesize_size',
+			'sg_content_image_loading',
+			'sg_content_image_fetchpriority',
+			'sg_content_image_alt_source',
+			'sg_content_image_alt',
+			'sg_content_title_html_tag',
+			'sg_content_category_enable',
+			'sg_content_excerpt_enable',
+			'sg_content_excerpt_length',
+			'sg_content_excerpt_more',
+			'sg_content_readmore_enable',
+			'sg_content_readmore_icon',
+			'sg_content_readmore_icon_position',
+			'sg_content_readmore_text',
+			'sg_content_comment_enable',
+			'sg_content_comment_icon',
+			'sg_content_comment_icon_position',
+			'sg_content_meta_enable',
+			'sg_content_meta_author_enable',
+			'sg_content_meta_author_by_text',
+			'sg_content_meta_author_icon',
+			'sg_content_meta_author_icon_position',
+			'sg_content_meta_date_enable',
+			'sg_content_meta_date_type',
+			'sg_content_meta_date_format',
+			'sg_content_meta_date_format_custom',
+			'sg_content_meta_date_icon',
+			'sg_content_meta_date_icon_position',
+			'st_category_position',
+			'pagination_mode',
+			'pagination_loadmore_text',
+			'pagination_loading_text',
+			'pagination_number_post',
+			'pagination_scroll_limit',
+			'pagination_icon',
+			'pagination_icon_position',
+			'sg_content_layout',
+			'sg_content_image_enable',
+			'sg_content_background_image_enable',
+			'sg_content_background_image_loading',
+			'sg_content_background_image_fetchpriority',
+			'sg_content_icon_enable',
+			'sg_content_icon',
+			'sg_content_meta_category_enable',
+			'sg_content_meta_category_icon',
+			'sg_content_meta_position',
+			'wc_include_post',
+			'wc_exclude_post',
+			'wc_include_category',
+			'wc_exclude_category',
+			'wc_include_tag',
+			'wc_exclude_tag',
+			'sg_content_column',
+			'sg_content_show_element',
+			'sg_content_show_button',
+			'sg_content_sorting',
+			'sg_content_image_heading',
+			'sg_content_image_size',
+			'sg_content_sale',
+			'sg_content_percentage',
+		);
 	}
 
 	/**
