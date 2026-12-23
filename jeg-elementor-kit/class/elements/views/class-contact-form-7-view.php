@@ -34,7 +34,7 @@ class Contact_Form_7_View extends View_Abstract {
 				$form_html = do_shortcode( '[contact-form-7 id="' . $form_id . '"]' );
 				// Core restores &#91;/&#93; after shortcode callbacks, including Elementor's cache callback.
 				// Use hexadecimal entities so later shortcode passes keep field values literal.
-				$form_html = str_replace( array( '[', ']', '&#91;', '&#93;' ), array( '&#x5B;', '&#x5D;', '&#x5B;', '&#x5D;' ), $form_html );
+				$form_html = $this->protect_shortcode_html( $form_html );
 				$output    = $this->render_wrapper( 'contact-form-7', $form_html );
 			}
 		}

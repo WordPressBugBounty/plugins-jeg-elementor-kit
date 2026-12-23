@@ -19,26 +19,47 @@ class Post_Comment_View extends View_Abstract {
 	 * Build block content
 	 */
 	public function build_content() {
-		add_filter( 'comment_form_default_fields', array( $this, 'custom_comment_form_fields' ) );
+		// Use per-render closures so cleanup cannot remove another registration.
+		$fields_filter = function ( $fields ) {
+			return $this->custom_comment_form_fields( $fields );
+		};
+		$text_filter = function ( $text ) {
+			return $this->protect_comment_shortcodes( $text );
+		};
+		$comments_filter = null;
+		add_filter( 'comment_form_default_fields', $fields_filter );
+		add_filter( 'comment_text', $text_filter, PHP_INT_MAX );
 
 		if ( jeg_is_editor_elementor() ) {
-			add_filter(
-				'comments_open',
-				function ( $open, $post_id ) {
-					return array( true, $post_id );
-				},
-				null,
-				2
-			);
+			$comments_filter = function ( $open, $post_id ) {
+				return array( true, $post_id );
+			};
+			add_filter( 'comments_open', $comments_filter, 0, 2 );
 		}
 
-		ob_start();
-		add_filter( 'comment_text', array( $this, 'protect_comment_shortcodes' ), PHP_INT_MAX );
-		comments_template();
-		remove_filter( 'comment_text', array( $this, 'protect_comment_shortcodes' ), PHP_INT_MAX );
-		$content = ob_get_contents();
-		ob_end_clean();
-		return $this->render_wrapper( 'post-comment', $content );
+		$buffer_level = ob_get_level();
+		try {
+			ob_start();
+			comments_template();
+			while ( ob_get_level() > $buffer_level + 1 ) {
+				if ( ! ob_end_flush() ) {
+					break;
+				}
+			}
+			$content = ob_get_contents();
+		} finally {
+			while ( ob_get_level() > $buffer_level ) {
+				if ( ! ob_end_clean() ) {
+					break;
+				}
+			}
+			remove_filter( 'comment_text', $text_filter, PHP_INT_MAX );
+			remove_filter( 'comment_form_default_fields', $fields_filter );
+			if ( null !== $comments_filter ) {
+				remove_filter( 'comments_open', $comments_filter, 0 );
+			}
+		}
+		return $this->render_wrapper( 'post-comment', $this->protect_shortcode_html( $content ) );
 	}
 
 	/**
@@ -48,7 +69,7 @@ class Post_Comment_View extends View_Abstract {
 	 * @return string
 	 */
 	public function protect_comment_shortcodes( $text ) {
-		return str_replace( array( '[', ']' ), array( '&#x5b;', '&#x5d;' ), $text );
+		return $this->protect_shortcode_html( $text );
 	}
 
 	/**
@@ -75,8 +96,6 @@ class Post_Comment_View extends View_Abstract {
 				)
 			);
 		}
-
-		remove_filter( 'comment_form_default_fields', array( $this, 'custom_comment_form_fields' ) );
 
 		return $fields;
 	}

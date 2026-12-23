@@ -481,6 +481,24 @@ class View_Abstract extends Elements_View_Abstract {
 	}
 
 	/**
+	 * Keep literal brackets intact through later WordPress shortcode cleanup.
+	 *
+	 * This is not an HTML sanitizer. Apply contextual escaping before this helper;
+	 * do not use it to rewrite executable script or style content.
+	 *
+	 * @param string $value Literal output, already escaped for its HTML context.
+	 * @return string
+	 */
+	protected function protect_shortcode_literals( $value ) {
+		return Shortcode_Output::literal( $value );
+	}
+
+	/** @param string $html Contextually escaped template HTML. @return string */
+	protected function protect_shortcode_html( $html ) {
+		return Shortcode_Output::html( $html );
+	}
+
+	/**
 	 * Build element with wrapper
 	 *
 	 * @param string $element_name Element name.

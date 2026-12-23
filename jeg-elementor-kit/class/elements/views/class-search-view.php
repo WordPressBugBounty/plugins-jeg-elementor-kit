@@ -90,6 +90,6 @@ class Search_View extends View_Abstract {
 	 * @return string
 	 */
 	private function escape_search_literal( $value ) {
-		return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), esc_attr( $value ) );
+		return $this->protect_shortcode_literals( esc_attr( $value ) );
 	}
 }

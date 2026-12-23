@@ -2,6 +2,11 @@
 
 This file preserves the complete changelog history that was previously kept in `readme.txt` before shortening the WordPress.org-facing `Changelog` section to stay under the 5,000-word limit.
 
+## 3.3.7 - 23-12-2026
+
+* Security: Hardened literal output in Search and Post Comment widgets through repeated shortcode processing.
+* Fix: Preserved trusted template script/style output and scoped comment rendering hooks.
+
 ## 3.3.6 - 21-12-2026
 
 * Security: Restricted public Post Block, Post List, and Product Grid AJAX attributes to prevent unsafe query structures.
